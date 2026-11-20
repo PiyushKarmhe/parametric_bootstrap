@@ -1,0 +1,5258 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{lmodern}
+\usepackage{amssymb,amsmath}
+\usepackage{ifxetex,ifluatex}
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\hypersetup{
+  pdftitle={An R Markdown document converted from ``Parametric\_Bootstrap.ipynb''},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+\urlstyle{same} % disable monospaced font for URLs
+\usepackage[margin=1in]{geometry}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.77,0.63,0.00}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+
+\title{An R Markdown document converted from
+``Parametric\_Bootstrap.ipynb''}
+\author{}
+\date{\vspace{-2.5em}}
+
+\begin{document}
+\maketitle
+
+\hypertarget{part-0-notebook-setup}{%
+\subsection{PART 0 --- Notebook setup}\label{part-0-notebook-setup}}
+
+\hypertarget{parametric-bootstrap-for-goodness-of-fit}{%
+\subsubsection{Parametric Bootstrap for Goodness of
+Fit}\label{parametric-bootstrap-for-goodness-of-fit}}
+
+\hypertarget{project-id-202650}{%
+\paragraph{Project ID: 202650}\label{project-id-202650}}
+
+\hypertarget{statistical-question}{%
+\subparagraph{Statistical question}\label{statistical-question}}
+
+We observe the number of paint defects in a sample of 20 cars and wish
+to investigate whether a Poisson model is adequate with respect to its
+mean-variance relationship.
+
+The observed data are:
+
+\[
+\{0,10,1,1,1,2,1,4,11,0,5,2,5,2,0,2,0,1,3,0\}.
+\]
+
+For a Poisson random variable
+\(X \sim \operatorname{Poisson}(\lambda)\),
+
+\[
+E[X]=\lambda
+\]
+
+and
+
+\[
+\operatorname{Var}(X)=\lambda.
+\]
+
+Therefore, under the Poisson model,
+
+\[
+E[X]=\operatorname{Var}(X).
+\]
+
+The observed data have sample mean
+
+\[
+\bar{x}=2.55
+\]
+
+and sample variance
+
+\[
+s^2=9.84.
+\]
+
+The observed variance-to-mean ratio is therefore approximately
+
+\[
+\hat{\phi}
+=
+\frac{s^2}{\bar{x}}
+\approx
+3.86.
+\]
+
+The purpose of this project is to determine whether a ratio this large
+would be unusual if the data actually came from a Poisson distribution.
+
+We will use a \textbf{parametric bootstrap} to approximate the null
+distribution of this statistic and then calculate a Monte Carlo p-value.
+
+\hypertarget{reproducibility-and-computational-philosophy}{%
+\subsubsection{Reproducibility and computational
+philosophy}\label{reproducibility-and-computational-philosophy}}
+
+This notebook separates three different concepts:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{The statistical model}
+
+  \[
+  X_i\overset{iid}{\sim}\operatorname{Poisson}(\lambda).
+  \]
+\item
+  \textbf{The observed statistic}
+
+  \[
+  \hat{\phi}_{obs}
+  =
+  \frac{S^2}{\bar X}.
+  \]
+\item
+  \textbf{The simulated null distribution}
+
+  \[
+  \hat{\phi}_1^*,\ldots,\hat{\phi}_M^*.
+  \]
+\end{enumerate}
+
+The bootstrap does not resample the observed data directly.
+
+Instead, because this is a \textbf{parametric} bootstrap, new
+observations are generated from the fitted null model
+
+\[
+X_i^*\sim\operatorname{Poisson}(\hat{\lambda}),
+\]
+
+where
+
+\[
+\hat{\lambda}=\bar{x}=2.55.
+\]
+
+A fixed random seed will be used so that the simulation is reproducible.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Reproducibility}
+\KeywordTok{set.seed}\NormalTok{(}\DecValTok{202650}\NormalTok{)}
+
+\CommentTok{\# Packages used in the notebook}
+\NormalTok{required\_packages \textless{}{-}}\StringTok{ }\KeywordTok{c}\NormalTok{(}
+  \StringTok{"ggplot2"}\NormalTok{,}
+  \StringTok{"plotly"}\NormalTok{,}
+  \StringTok{"dplyr"}\NormalTok{,}
+  \StringTok{"tidyr"}
+\NormalTok{)}
+
+\CommentTok{\# Install only packages that are not already installed}
+\ControlFlowTok{for}\NormalTok{ (pkg }\ControlFlowTok{in}\NormalTok{ required\_packages) \{}
+  \ControlFlowTok{if}\NormalTok{ (}\OperatorTok{!}\KeywordTok{requireNamespace}\NormalTok{(pkg, }\DataTypeTok{quietly =} \OtherTok{TRUE}\NormalTok{)) \{}
+    \KeywordTok{install.packages}\NormalTok{(pkg)}
+\NormalTok{  \}}
+\NormalTok{\}}
+
+\CommentTok{\# Load packages}
+\KeywordTok{library}\NormalTok{(ggplot2)}
+\KeywordTok{library}\NormalTok{(plotly)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Attaching package: 'plotly'
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:ggplot2':
+## 
+##     last_plot
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:stats':
+## 
+##     filter
+\end{verbatim}
+
+\begin{verbatim}
+## The following object is masked from 'package:graphics':
+## 
+##     layout
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{library}\NormalTok{(dplyr)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Attaching package: 'dplyr'
+\end{verbatim}
+
+\begin{verbatim}
+## The following objects are masked from 'package:stats':
+## 
+##     filter, lag
+\end{verbatim}
+
+\begin{verbatim}
+## The following objects are masked from 'package:base':
+## 
+##     intersect, setdiff, setequal, union
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{library}\NormalTok{(tidyr)}
+\KeywordTok{library}\NormalTok{(htmltools)}
+\KeywordTok{library}\NormalTok{(htmlwidgets)}
+
+\CommentTok{\# Helper to bundle plotly.js inline with each widget for Jupyter HTML export}
+\NormalTok{render\_plotly \textless{}{-}}\StringTok{ }\ControlFlowTok{function}\NormalTok{(p) \{}
+\NormalTok{  htmltools}\OperatorTok{::}\KeywordTok{browsable}\NormalTok{(}
+\NormalTok{    htmlwidgets}\OperatorTok{::}\KeywordTok{prependContent}\NormalTok{(}
+\NormalTok{      p,}
+\NormalTok{      htmltools}\OperatorTok{::}\NormalTok{tags}\OperatorTok{$}\KeywordTok{script}\NormalTok{(}\DataTypeTok{src =} \StringTok{"https://plot.ly"}\NormalTok{)}
+\NormalTok{    )}
+\NormalTok{  )}
+\NormalTok{\}}
+
+\CommentTok{\# Set to TRUE for interactive HTML export, FALSE for static PDF export}
+\NormalTok{use\_interactive \textless{}{-}}\StringTok{ }\OtherTok{FALSE}
+
+\NormalTok{show\_plot \textless{}{-}}\StringTok{ }\ControlFlowTok{function}\NormalTok{(p, }\DataTypeTok{tooltip =} \KeywordTok{c}\NormalTok{(}\StringTok{"x"}\NormalTok{, }\StringTok{"y"}\NormalTok{)) \{}
+  \ControlFlowTok{if}\NormalTok{ (use\_interactive) \{}
+    \KeywordTok{render\_plotly}\NormalTok{(}\KeywordTok{ggplotly}\NormalTok{(p, }\DataTypeTok{tooltip =}\NormalTok{ tooltip))}
+\NormalTok{  \} }\ControlFlowTok{else}\NormalTok{ \{}
+    \KeywordTok{print}\NormalTok{(p)}
+\NormalTok{  \}}
+\NormalTok{\}}
+
+\CommentTok{\# General display settings}
+\KeywordTok{options}\NormalTok{(}\DataTypeTok{scipen =} \DecValTok{999}\NormalTok{)}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"R version:"}\NormalTok{, R.version.string, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## R version: R version 4.6.2 (2026-10-29)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Random seed: 202650}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Random seed: 202650
+\end{verbatim}
+
+\hypertarget{part-i-mathematical-background}{%
+\subsection{Part I --- Mathematical
+Background}\label{part-i-mathematical-background}}
+
+\hypertarget{count-data}{%
+\subsubsection{1. Count data}\label{count-data}}
+
+The observations in this problem are counts:
+
+\[
+X_i\in\{0,1,2,\ldots\}.
+\]
+
+A count variable cannot take negative values and is naturally described
+using discrete probability distributions.
+
+Examples include:
+
+\begin{itemize}
+\tightlist
+\item
+  number of defects,
+\item
+  number of accidents,
+\item
+  number of disease cases,
+\item
+  number of arrivals,
+\item
+  number of events occurring in a fixed interval.
+\end{itemize}
+
+The Poisson distribution is one of the fundamental probability models
+for count data.
+
+In this problem, \(X_i\) represents the number of paint defects observed
+for car \(i\).
+
+\hypertarget{poisson-distribution}{%
+\subsubsection{2. Poisson distribution}\label{poisson-distribution}}
+
+We begin with the model
+
+\[
+X\sim\operatorname{Poisson}(\lambda),
+\]
+
+where
+
+\[
+\lambda>0.
+\]
+
+The probability mass function is
+
+\[
+\boxed{
+P(X=x)
+=
+\frac{e^{-\lambda}\lambda^x}{x!}
+},
+\qquad
+x=0,1,2,\ldots
+\]
+
+The parameter \(\lambda\) controls both the location and dispersion of
+the Poisson distribution.
+
+A valid Poisson probability distribution must satisfy
+
+\[
+P(X=x)\geq0
+\]
+
+and
+
+\[
+\sum_{x=0}^{\infty}P(X=x)=1.
+\]
+
+Indeed,
+
+\[
+\sum_{x=0}^{\infty}
+\frac{e^{-\lambda}\lambda^x}{x!}
+=
+e^{-\lambda}
+\sum_{x=0}^{\infty}
+\frac{\lambda^x}{x!}.
+\]
+
+Using the exponential power series
+
+\[
+e^\lambda
+=
+\sum_{x=0}^{\infty}
+\frac{\lambda^x}{x!},
+\]
+
+we obtain
+
+\[
+e^{-\lambda}e^\lambda=1.
+\]
+
+Thus the PMF is properly normalized.
+
+\hypertarget{derivation-of-the-poisson-mean}{%
+\subsubsection{3. Derivation of the Poisson
+mean}\label{derivation-of-the-poisson-mean}}
+
+For a discrete random variable,
+
+\[
+E[X]
+=
+\sum_{x=0}^{\infty}xP(X=x).
+\]
+
+For the Poisson distribution,
+
+\[
+E[X]
+=
+\sum_{x=0}^{\infty}
+x
+\frac{e^{-\lambda}\lambda^x}{x!}.
+\]
+
+The \(x=0\) term is zero, so
+
+\[
+E[X]
+=
+e^{-\lambda}
+\sum_{x=1}^{\infty}
+x\frac{\lambda^x}{x!}.
+\]
+
+Using
+
+\[
+x!=x(x-1)!,
+\]
+
+we have
+
+\[
+\frac{x}{x!}
+=
+\frac{1}{(x-1)!}.
+\]
+
+Therefore,
+
+\[
+E[X]
+=
+e^{-\lambda}
+\sum_{x=1}^{\infty}
+\frac{\lambda^x}{(x-1)!}.
+\]
+
+Factor out \(\lambda\):
+
+\[
+E[X]
+=
+\lambda e^{-\lambda}
+\sum_{x=1}^{\infty}
+\frac{\lambda^{x-1}}{(x-1)!}.
+\]
+
+Let
+
+\[
+k=x-1.
+\]
+
+Then
+
+\[
+E[X]
+=
+\lambda e^{-\lambda}
+\sum_{k=0}^{\infty}
+\frac{\lambda^k}{k!}.
+\]
+
+The sum is \(e^\lambda\), hence
+
+\[
+E[X]
+=
+\lambda e^{-\lambda}e^\lambda.
+\]
+
+Therefore,
+
+\[
+\boxed{E[X]=\lambda}.
+\]
+
+\hypertarget{derivation-of-the-poisson-variance}{%
+\subsubsection{4. Derivation of the Poisson
+variance}\label{derivation-of-the-poisson-variance}}
+
+We use
+
+\[
+\operatorname{Var}(X)
+=
+E[X^2]-[E(X)]^2.
+\]
+
+It is convenient to first calculate
+
+\[
+E[X(X-1)].
+\]
+
+Starting from the Poisson PMF,
+
+\[
+E[X(X-1)]
+=
+\sum_{x=0}^{\infty}
+x(x-1)
+\frac{e^{-\lambda}\lambda^x}{x!}.
+\]
+
+Only \(x\geq2\) contributes:
+
+\[
+=
+e^{-\lambda}
+\sum_{x=2}^{\infty}
+\frac{x(x-1)\lambda^x}{x!}.
+\]
+
+Since
+
+\[
+x!=x(x-1)(x-2)!,
+\]
+
+we obtain
+
+\[
+E[X(X-1)]
+=
+e^{-\lambda}
+\sum_{x=2}^{\infty}
+\frac{\lambda^x}{(x-2)!}.
+\]
+
+Factor out \(\lambda^2\):
+
+\[
+=
+\lambda^2e^{-\lambda}
+\sum_{x=2}^{\infty}
+\frac{\lambda^{x-2}}{(x-2)!}.
+\]
+
+Let
+
+\[
+k=x-2.
+\]
+
+Then
+
+\[
+=
+\lambda^2e^{-\lambda}
+\sum_{k=0}^{\infty}
+\frac{\lambda^k}{k!}.
+\]
+
+Therefore,
+
+\[
+E[X(X-1)]
+=
+\lambda^2.
+\]
+
+Now use
+
+\[
+X^2=X(X-1)+X.
+\]
+
+Hence,
+
+\[
+E[X^2]
+=
+E[X(X-1)]+E[X].
+\]
+
+Therefore,
+
+\[
+E[X^2]
+=
+\lambda^2+\lambda.
+\]
+
+Finally,
+
+\[
+\operatorname{Var}(X)
+=
+E[X^2]-[E(X)]^2
+\]
+
+becomes
+
+\[
+=
+(\lambda^2+\lambda)-\lambda^2.
+\]
+
+Thus,
+
+\[
+\boxed{\operatorname{Var}(X)=\lambda}.
+\]
+
+Therefore, the Poisson model has the defining equidispersion property
+
+\[
+\boxed{
+E[X]=\operatorname{Var}(X)=\lambda.
+}
+\]
+
+\hypertarget{iid-sampling-assumption}{%
+\subsubsection{5. IID sampling
+assumption}\label{iid-sampling-assumption}}
+
+We assume
+
+\[
+X_1,\ldots,X_n
+\overset{iid}{\sim}
+\operatorname{Poisson}(\lambda).
+\]
+
+The notation \textbf{iid} means:
+
+\hypertarget{independent}{%
+\paragraph{Independent}\label{independent}}
+
+For any collection of observations,
+
+\[
+P(X_1=x_1,\ldots,X_n=x_n)
+=
+\prod_{i=1}^{n}P(X_i=x_i).
+\]
+
+\hypertarget{identically-distributed}{%
+\paragraph{Identically distributed}\label{identically-distributed}}
+
+Every observation has the same probability distribution:
+
+\[
+X_i\sim\operatorname{Poisson}(\lambda)
+\]
+
+for every \[i\].
+
+Thus,
+
+\[
+E[X_i]=\lambda
+\]
+
+and
+
+\[
+\operatorname{Var}(X_i)=\lambda.
+\]
+
+The iid assumption is important because the theoretical sampling
+distribution used by the bootstrap is based on independently generated
+observations from the same fitted Poisson distribution.
+
+\hypertarget{sample-mean}{%
+\subsubsection{6. Sample mean}\label{sample-mean}}
+
+Given observations
+
+\[
+X_1,\ldots,X_n,
+\]
+
+the sample mean is
+
+\[
+\boxed{
+\bar X
+=
+\frac{1}{n}\sum_{i=1}^{n}X_i
+}.
+\]
+
+Its expectation is
+
+\[
+E[\bar X]
+=
+E\left[
+\frac1n\sum_{i=1}^{n}X_i
+\right].
+\]
+
+By linearity of expectation,
+
+\[
+=
+\frac1n\sum_{i=1}^{n}E[X_i].
+\]
+
+Since \(E[X_i]=\mu\),
+
+\[
+=
+\frac1n(n\mu)
+=
+\mu.
+\]
+
+Therefore,
+
+\[
+\boxed{E[\bar X]=\mu}.
+\]
+
+Under the Poisson model,
+
+\[
+\mu=\lambda.
+\]
+
+Thus,
+
+\[
+\boxed{E[\bar X]=\lambda}.
+\]
+
+\hypertarget{sample-variance}{%
+\subsubsection{7. Sample variance}\label{sample-variance}}
+
+The sample variance is defined as
+
+\[
+\boxed{
+S^2
+=
+\frac{1}{n-1}
+\sum_{i=1}^{n}(X_i-\bar X)^2
+}.
+\]
+
+The denominator is \(n-1\), rather than \(n\), because
+
+\[
+E\left[
+\sum_{i=1}^{n}(X_i-\bar X)^2
+\right]
+=
+(n-1)\sigma^2.
+\]
+
+To prove this, use the identity
+
+\[
+\sum_{i=1}^{n}(X_i-\bar X)^2
+=
+\sum_{i=1}^{n}X_i^2-n\bar X^2.
+\]
+
+Since
+
+\[
+E[X^2]=\sigma^2+\mu^2
+\]
+
+and
+
+\[
+\operatorname{Var}(\bar X)=\frac{\sigma^2}{n},
+\]
+
+we have
+
+\[
+E[\bar X^2]
+=
+\frac{\sigma^2}{n}+\mu^2.
+\]
+
+Therefore,
+
+\[
+\begin{aligned}
+E\left[
+\sum(X_i-\bar X)^2
+\right]
+&=
+n(\sigma^2+\mu^2)
+-
+n\left(
+\frac{\sigma^2}{n}+\mu^2
+\right)\\
+&=
+n\sigma^2-\sigma^2\\
+&=
+(n-1)\sigma^2.
+\end{aligned}
+\]
+
+Consequently,
+
+\[
+E[S^2]
+=
+\frac{1}{n-1}(n-1)\sigma^2
+=
+\sigma^2.
+\]
+
+Thus \(S^2\) is an unbiased estimator of the population variance.
+
+\hypertarget{overdispersion}{%
+\subsubsection{8. Overdispersion}\label{overdispersion}}
+
+For a Poisson population,
+
+\[
+\operatorname{Var}(X)=E[X].
+\]
+
+Therefore, define the population dispersion ratio
+
+\[
+\boxed{
+\phi
+=
+\frac{\sigma^2}{\mu}.
+}
+\]
+
+Under the Poisson model,
+
+\[
+\phi=1.
+\]
+
+\hypertarget{overdispersion-1}{%
+\paragraph{Overdispersion}\label{overdispersion-1}}
+
+If
+
+\[
+\sigma^2>\mu,
+\]
+
+then
+
+\[
+\phi>1.
+\]
+
+This is called \textbf{overdispersion}.
+
+\hypertarget{underdispersion}{%
+\paragraph{Underdispersion}\label{underdispersion}}
+
+If
+
+\[
+\sigma^2<\mu,
+\]
+
+then
+
+\[
+\phi<1.
+\]
+
+This is called \textbf{underdispersion}.
+
+The observed sample analogue is
+
+\[
+\boxed{
+\hat{\phi}
+=
+\frac{S^2}{\bar X}.
+}
+\]
+
+We use this statistic because it directly measures the discrepancy
+between sample variance and sample mean.
+
+\hypertarget{observed-data}{%
+\subsubsection{9. Observed data}\label{observed-data}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Observed number of paint defects for the 20 cars}
+\NormalTok{x \textless{}{-}}\StringTok{ }\KeywordTok{c}\NormalTok{(}
+  \DecValTok{0}\NormalTok{, }\DecValTok{10}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{,}
+  \DecValTok{2}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{11}\NormalTok{, }\DecValTok{0}\NormalTok{,}
+  \DecValTok{5}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{5}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{0}\NormalTok{,}
+  \DecValTok{2}\NormalTok{, }\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{3}\NormalTok{, }\DecValTok{0}
+\NormalTok{)}
+
+\NormalTok{n \textless{}{-}}\StringTok{ }\KeywordTok{length}\NormalTok{(x)}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Sample size n ="}\NormalTok{, n, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Sample size n = 20
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Observations:}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Observations:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{print}\NormalTok{(x)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  [1]  0 10  1  1  1  2  1  4 11  0  5  2  5  2  0  2  0  1  3  0
+\end{verbatim}
+
+\hypertarget{validate-the-data}{%
+\subsubsection{10. Validate the data}\label{validate-the-data}}
+
+\hypertarget{data-validation}{%
+\paragraph{Data validation}\label{data-validation}}
+
+Before performing inference, we verify basic properties of the dataset.
+
+The observations should:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  contain exactly \(n=20\) observations;
+\item
+  be numerical;
+\item
+  contain no missing values;
+\item
+  be non-negative integers because they represent counts.
+\end{enumerate}
+
+These checks are not hypothesis tests. They are data-quality
+diagnostics.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Basic data validation}
+\NormalTok{data\_validation \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{sample\_size =} \KeywordTok{length}\NormalTok{(x),}
+  \DataTypeTok{missing\_values =} \KeywordTok{sum}\NormalTok{(}\KeywordTok{is.na}\NormalTok{(x)),}
+  \DataTypeTok{negative\_values =} \KeywordTok{sum}\NormalTok{(x }\OperatorTok{\textless{}}\StringTok{ }\DecValTok{0}\NormalTok{),}
+  \DataTypeTok{non\_integer\_values =} \KeywordTok{sum}\NormalTok{(x }\OperatorTok{!=}\StringTok{ }\KeywordTok{floor}\NormalTok{(x))}
+\NormalTok{)}
+
+\KeywordTok{print}\NormalTok{(data\_validation)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   sample_size missing_values negative_values non_integer_values
+## 1          20              0               0                  0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{stopifnot}\NormalTok{(}\KeywordTok{length}\NormalTok{(x) }\OperatorTok{==}\StringTok{ }\DecValTok{20}\NormalTok{)}
+\KeywordTok{stopifnot}\NormalTok{(}\OperatorTok{!}\KeywordTok{anyNA}\NormalTok{(x))}
+\KeywordTok{stopifnot}\NormalTok{(}\KeywordTok{all}\NormalTok{(x }\OperatorTok{\textgreater{}=}\StringTok{ }\DecValTok{0}\NormalTok{))}
+\KeywordTok{stopifnot}\NormalTok{(}\KeywordTok{all}\NormalTok{(x }\OperatorTok{==}\StringTok{ }\KeywordTok{floor}\NormalTok{(x)))}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{All basic data validation checks passed.}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## All basic data validation checks passed.
+\end{verbatim}
+
+\hypertarget{part-ii-statistical-formulation}{%
+\subsection{Part II --- Statistical
+Formulation}\label{part-ii-statistical-formulation}}
+
+\hypertarget{null-hypothesis}{%
+\subsubsection{11. Null hypothesis}\label{null-hypothesis}}
+
+For a Poisson random variable,
+
+\[
+E[X]=\operatorname{Var}(X)=\lambda.
+\]
+
+Therefore, the null hypothesis is
+
+\[
+\boxed{
+H_0:\mu=\sigma^2
+}
+\]
+
+which corresponds to the mean-variance relationship required by the
+Poisson model.
+
+Equivalently,
+
+\[
+\boxed{
+H_0:\phi=1
+}
+\]
+
+where
+
+\[
+\phi=\frac{\sigma^2}{\mu}.
+\]
+
+The fitted Poisson model under \(H_0\) will later be used as the model
+from which bootstrap samples are generated.
+
+\hypertarget{important-distinction-about-the-null-hypothesis}{%
+\paragraph{Important distinction about the null
+hypothesis}\label{important-distinction-about-the-null-hypothesis}}
+
+The Poisson model implies
+
+\[
+E[X]=\operatorname{Var}(X)=\lambda.
+\]
+
+Therefore, the Poisson model necessarily satisfies
+
+\[
+\mu=\sigma^2.
+\]
+
+However, the converse is not generally true:
+
+\[
+\mu=\sigma^2
+\]
+
+does \textbf{not uniquely characterize the Poisson distribution}.
+
+Consequently, the present test should be described precisely as a test
+of the \textbf{Poisson mean-variance relationship}, with particular
+focus on detecting overdispersion.
+
+Thus, rejection of
+
+\[
+H_0:\mu=\sigma^2
+\]
+
+provides evidence against the Poisson equidispersion condition, but does
+not by itself identify which other probability model generated the data.
+
+This distinction is important because a complete goodness-of-fit test
+for a Poisson distribution would also consider other features of the
+distribution, such as tail probabilities, zero counts, skewness, and the
+overall probability mass function.
+
+\hypertarget{alternative-hypothesis}{%
+\subsubsection{12. Alternative
+hypothesis}\label{alternative-hypothesis}}
+
+The project is specifically concerned with \textbf{overdispersion}.
+
+Therefore,
+
+\[
+\boxed{
+H_1:\sigma^2>\mu
+}
+\]
+
+or equivalently,
+
+\[
+\boxed{
+H_1:\phi>1.
+}
+\]
+
+This is a one-sided alternative.
+
+We are not initially testing whether the variance is merely different
+from the mean in either direction.
+
+We specifically want to determine whether the variance is unusually
+large relative to the mean.
+
+\hypertarget{test-statistic}{%
+\subsubsection{13. Test statistic}\label{test-statistic}}
+
+We use
+
+\[
+\boxed{
+\hat{\phi}
+=
+\frac{S^2}{\bar X}.
+}
+\]
+
+Under the null hypothesis,
+
+\[
+\phi=\frac{\sigma^2}{\mu}=1.
+\]
+
+Therefore:
+
+\begin{itemize}
+\tightlist
+\item
+  values near \(1\) are compatible with Poisson equidispersion;
+\item
+  values substantially greater than \(1\) indicate overdispersion;
+\item
+  values substantially below \(1\) indicate underdispersion.
+\end{itemize}
+
+The observed statistic is
+
+\[
+\hat{\phi}_{obs}
+=
+\frac{s^2}{\bar{x}}.
+\]
+
+\hypertarget{why-is-the-test-one-sided}{%
+\subsubsection{14. Why is the test
+one-sided?}\label{why-is-the-test-one-sided}}
+
+The research question is specifically whether
+
+\[
+\sigma^2>\mu.
+\]
+
+Therefore, evidence against \(H_0\) occurs for large values of
+
+\[
+\hat{\phi}.
+\]
+
+Thus the p-value is an upper-tail probability:
+
+\[
+\boxed{
+p
+=
+P_{H_0}
+\left(
+\hat{\phi}\geq\hat{\phi}_{obs}
+\right).
+}
+\]
+
+A small value of this probability means that obtaining a
+variance-to-mean ratio at least as large as the observed one would be
+unusual if the Poisson model were correct.
+
+If we instead wanted to investigate underdispersion, the relevant tail
+would be the lower tail:
+
+\[
+P_{H_0}
+(\hat{\phi}\leq\hat{\phi}_{obs}).
+\]
+
+\hypertarget{calculate-descriptive-statistics}{%
+\subsubsection{15. Calculate descriptive
+statistics}\label{calculate-descriptive-statistics}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Descriptive statistics}
+\NormalTok{x\_mean \textless{}{-}}\StringTok{ }\KeywordTok{mean}\NormalTok{(x)}
+\NormalTok{x\_variance \textless{}{-}}\StringTok{ }\KeywordTok{var}\NormalTok{(x)}
+\NormalTok{x\_sd \textless{}{-}}\StringTok{ }\KeywordTok{sd}\NormalTok{(x)}
+
+\NormalTok{descriptive\_statistics \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{n =}\NormalTok{ n,}
+  \DataTypeTok{mean =}\NormalTok{ x\_mean,}
+  \DataTypeTok{variance =}\NormalTok{ x\_variance,}
+  \DataTypeTok{standard\_deviation =}\NormalTok{ x\_sd}
+\NormalTok{)}
+
+\KeywordTok{print}\NormalTok{(descriptive\_statistics)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##    n mean variance standard_deviation
+## 1 20 2.55 9.839474           3.136794
+\end{verbatim}
+
+\hypertarget{observed-ratio}{%
+\subsubsection{16. Observed ratio}\label{observed-ratio}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Observed dispersion ratio}
+\NormalTok{phi\_obs \textless{}{-}}\StringTok{ }\NormalTok{x\_variance }\OperatorTok{/}\StringTok{ }\NormalTok{x\_mean}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Sample mean ="}\NormalTok{, x\_mean, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Sample mean = 2.55
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Sample variance ="}\NormalTok{, x\_variance, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Sample variance = 9.839474
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Observed dispersion ratio ="}\NormalTok{, phi\_obs, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Observed dispersion ratio = 3.858617
+\end{verbatim}
+
+\hypertarget{why-is-the-observed-ratio-approximately-3.86}{%
+\subsubsection{\texorpdfstring{17. Why is the observed ratio
+approximately
+\(3.86\)?}{17. Why is the observed ratio approximately 3.86?}}\label{why-is-the-observed-ratio-approximately-3.86}}
+
+For the observed data,
+
+\[
+\bar{x}=2.55
+\]
+
+and
+
+\[
+s^2=9.84
+\]
+
+(up to rounding).
+
+Therefore,
+
+\[
+\hat{\phi}_{obs}
+=
+\frac{9.84}{2.55}.
+\]
+
+Hence,
+
+\[
+\boxed{
+\hat{\phi}_{obs}\approx3.86.
+}
+\]
+
+Under a Poisson model we would expect the corresponding population
+quantity to be
+
+\[
+\phi=1.
+\]
+
+The observed value \(3.86\) is therefore considerably larger than the
+Poisson benchmark.
+
+However, this alone does \textbf{not} establish statistical
+significance.
+
+The sample statistic is random.
+
+The key question is:
+
+\begin{quote}
+How often would a statistic this large arise from samples of size
+\(n=20\) generated under the fitted Poisson model?
+\end{quote}
+
+The parametric bootstrap answers this question.
+
+\hypertarget{part-iii-estimation}{%
+\subsection{Part III --- Estimation}\label{part-iii-estimation}}
+
+\hypertarget{poisson-likelihood}{%
+\subsubsection{18. Poisson likelihood}\label{poisson-likelihood}}
+
+Assume
+
+\[
+X_1,\ldots,X_n
+\overset{iid}{\sim}
+\operatorname{Poisson}(\lambda).
+\]
+
+For one observation,
+
+\[
+P(X_i=x_i\mid\lambda)
+=
+\frac{e^{-\lambda}\lambda^{x_i}}{x_i!}.
+\]
+
+Because the observations are independent, the joint likelihood is
+
+\[
+L(\lambda)
+=
+\prod_{i=1}^{n}
+\frac{e^{-\lambda}\lambda^{x_i}}{x_i!}.
+\]
+
+Therefore,
+
+\[
+L(\lambda)
+=
+e^{-n\lambda}
+\lambda^{\sum x_i}
+\frac{1}{\prod x_i!}.
+\]
+
+Thus,
+
+\[
+\boxed{
+L(\lambda)
+=
+\frac{
+e^{-n\lambda}\lambda^{\sum x_i}
+}{
+\prod_{i=1}^{n}x_i!
+}.
+}
+\]
+
+\hypertarget{log-likelihood}{%
+\subsubsection{19. Log-likelihood}\label{log-likelihood}}
+
+The logarithm is a strictly increasing function, so maximizing
+
+\[
+L(\lambda)
+\]
+
+is equivalent to maximizing
+
+\[
+\ell(\lambda)=\log L(\lambda).
+\]
+
+Therefore,
+
+\[
+\ell(\lambda)
+=
+-n\lambda
++
+\left(\sum_{i=1}^{n}x_i\right)\log\lambda
+-
+\sum_{i=1}^{n}\log(x_i!).
+\]
+
+Hence,
+
+\[
+\boxed{
+\ell(\lambda)
+=
+-n\lambda
++
+\left(\sum x_i\right)\log\lambda
+-
+\sum\log(x_i!).
+}
+\]
+
+The log transformation is computationally useful because products become
+sums and powers become multiplications.
+
+\hypertarget{maximum-likelihood-estimation}{%
+\subsubsection{20. Maximum likelihood
+estimation}\label{maximum-likelihood-estimation}}
+
+Differentiate the log-likelihood:
+
+\[
+\frac{d\ell}{d\lambda}
+=
+-n+\frac{\sum x_i}{\lambda}.
+\]
+
+For a stationary point,
+
+\[
+\frac{d\ell}{d\lambda}=0.
+\]
+
+Therefore,
+
+\[
+-n+\frac{\sum x_i}{\lambda}=0.
+\]
+
+Rearranging,
+
+\[
+\frac{\sum x_i}{\lambda}=n.
+\]
+
+Hence,
+
+\[
+\lambda
+=
+\frac{\sum x_i}{n}.
+\]
+
+Since
+
+\[
+\bar{x}
+=
+\frac{\sum x_i}{n},
+\]
+
+we obtain
+
+\[
+\boxed{
+\hat{\lambda}_{MLE}=\bar{x}.
+}
+\]
+
+For this dataset,
+
+\[
+\boxed{
+\hat{\lambda}=2.55.
+}
+\]
+
+\hypertarget{verification-of-a-maximum}{%
+\paragraph{Verification of a maximum}\label{verification-of-a-maximum}}
+
+The second derivative is
+
+\[
+\frac{d^2\ell}{d\lambda^2}
+=
+-\frac{\sum x_i}{\lambda^2}.
+\]
+
+For \(\lambda>0\) and \(\sum x_i>0\),
+
+\[
+\frac{d^2\ell}{d\lambda^2}<0.
+\]
+
+Therefore the log-likelihood is strictly concave, and the stationary
+point is the unique global maximum.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Maximum likelihood estimate of lambda}
+\NormalTok{lambda\_hat \textless{}{-}}\StringTok{ }\KeywordTok{mean}\NormalTok{(x)}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"MLE of lambda ="}\NormalTok{, lambda\_hat, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## MLE of lambda = 2.55
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{stopifnot}\NormalTok{(}\KeywordTok{all.equal}\NormalTok{(lambda\_hat, x\_mean))}
+\end{Highlighting}
+\end{Shaded}
+
+\hypertarget{likelihood-verification}{%
+\subsubsection{21. Likelihood
+verification}\label{likelihood-verification}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Numerical log{-}likelihood function}
+\NormalTok{poisson\_loglik \textless{}{-}}\StringTok{ }\ControlFlowTok{function}\NormalTok{(lambda, data) \{}
+  \ControlFlowTok{if}\NormalTok{ (lambda }\OperatorTok{\textless{}=}\StringTok{ }\DecValTok{0}\NormalTok{) \{}
+    \KeywordTok{return}\NormalTok{(}\OperatorTok{{-}}\OtherTok{Inf}\NormalTok{)}
+\NormalTok{  \}}
+  
+  \KeywordTok{sum}\NormalTok{(}\KeywordTok{dpois}\NormalTok{(data, }\DataTypeTok{lambda =}\NormalTok{ lambda, }\DataTypeTok{log =} \OtherTok{TRUE}\NormalTok{))}
+\NormalTok{\}}
+
+\CommentTok{\# Evaluate the log{-}likelihood around the MLE}
+\NormalTok{lambda\_grid \textless{}{-}}\StringTok{ }\KeywordTok{seq}\NormalTok{(}\FloatTok{0.5}\NormalTok{, }\DecValTok{5}\NormalTok{, }\DataTypeTok{length.out =} \DecValTok{500}\NormalTok{)}
+
+\NormalTok{loglik\_values \textless{}{-}}\StringTok{ }\KeywordTok{sapply}\NormalTok{(}
+\NormalTok{  lambda\_grid,}
+\NormalTok{  poisson\_loglik,}
+  \DataTypeTok{data =}\NormalTok{ x}
+\NormalTok{)}
+
+\NormalTok{likelihood\_df \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{lambda =}\NormalTok{ lambda\_grid,}
+  \DataTypeTok{log\_likelihood =}\NormalTok{ loglik\_values}
+\NormalTok{)}
+
+\CommentTok{\# Numerical maximizer on the grid}
+\NormalTok{lambda\_grid\_max \textless{}{-}}\StringTok{ }\NormalTok{lambda\_grid[}\KeywordTok{which.max}\NormalTok{(loglik\_values)]}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Grid{-}based maximizer approximately ="}\NormalTok{, lambda\_grid\_max, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Grid-based maximizer approximately = 2.547094
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Analytical MLE ="}\NormalTok{, lambda\_hat, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Analytical MLE = 2.55
+\end{verbatim}
+
+\hypertarget{likelihood-visualisation}{%
+\subsubsection{22. Likelihood
+visualisation}\label{likelihood-visualisation}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{p\_likelihood \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  likelihood\_df,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ lambda, }\DataTypeTok{y =}\NormalTok{ log\_likelihood)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_line}\NormalTok{(}\DataTypeTok{linewidth =} \DecValTok{1}\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_vline}\NormalTok{(}
+    \DataTypeTok{xintercept =}\NormalTok{ lambda\_hat,}
+    \DataTypeTok{linetype =} \StringTok{"dashed"}\NormalTok{,}
+    \DataTypeTok{linewidth =} \FloatTok{0.9}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{annotate}\NormalTok{(}
+    \StringTok{"text"}\NormalTok{,}
+    \DataTypeTok{x =}\NormalTok{ lambda\_hat,}
+    \DataTypeTok{y =} \KeywordTok{max}\NormalTok{(loglik\_values),}
+    \DataTypeTok{label =} \KeywordTok{paste0}\NormalTok{(}\StringTok{"MLE = "}\NormalTok{, }\KeywordTok{round}\NormalTok{(lambda\_hat, }\DecValTok{2}\NormalTok{)),}
+    \DataTypeTok{vjust =} \FloatTok{{-}0.7}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Poisson Log{-}Likelihood"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \StringTok{"The maximum occurs at the analytical MLE"}\NormalTok{,}
+    \DataTypeTok{x =} \StringTok{"λ"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Log{-}likelihood"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(p\_likelihood)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-8-1.pdf}
+
+\hypertarget{part-iv-parametric-bootstrap-theory}{%
+\subsection{Part IV --- Parametric Bootstrap
+Theory}\label{part-iv-parametric-bootstrap-theory}}
+
+\hypertarget{what-does-bootstrap-mean}{%
+\subsubsection{23. What does bootstrap
+mean?}\label{what-does-bootstrap-mean}}
+
+The general purpose of the bootstrap is to approximate the sampling
+distribution of a statistic.
+
+Suppose
+
+\[
+T=T(X_1,\ldots,X_n)
+\]
+
+is a statistic whose sampling distribution is difficult to derive
+analytically.
+
+If we could repeatedly generate new samples from the true population
+distribution,
+
+\[
+(X_1^{(b)},\ldots,X_n^{(b)}),
+\]
+
+we could calculate
+
+\[
+T^{(b)}
+=
+T(X_1^{(b)},\ldots,X_n^{(b)}).
+\]
+
+The empirical distribution of these statistics would approximate the
+sampling distribution of \(T\).
+
+In the present problem, the true distribution is unknown, but under
+\(H_0\) it is assumed to belong to the Poisson family.
+
+This allows us to use a \textbf{parametric bootstrap}.
+
+\hypertarget{parametric-versus-non-parametric-bootstrap}{%
+\subsubsection{24. Parametric versus non-parametric
+bootstrap}\label{parametric-versus-non-parametric-bootstrap}}
+
+\hypertarget{non-parametric-bootstrap}{%
+\paragraph{Non-parametric bootstrap}\label{non-parametric-bootstrap}}
+
+The empirical distribution of the observed data is used as the
+resampling distribution.
+
+We would repeatedly sample with replacement from
+
+\[
+\{x_1,\ldots,x_n\}.
+\]
+
+\hypertarget{parametric-bootstrap}{%
+\paragraph{Parametric bootstrap}\label{parametric-bootstrap}}
+
+We assume a parametric model and estimate its parameters.
+
+Here the model is
+
+\[
+X_i\sim\operatorname{Poisson}(\lambda)
+\]
+
+and the estimated parameter is
+
+\[
+\hat{\lambda}=2.55.
+\]
+
+Therefore,
+
+\[
+\boxed{
+X_i^*
+\sim
+\operatorname{Poisson}(2.55).
+}
+\]
+
+The project specifically asks for this parametric approach.
+
+\hypertarget{why-simulate-from-the-fitted-poisson-model}{%
+\subsubsection{25. Why simulate from the fitted Poisson
+model?}\label{why-simulate-from-the-fitted-poisson-model}}
+
+Under the null hypothesis,
+
+\[
+X_i\sim\operatorname{Poisson}(\lambda).
+\]
+
+However, \(\lambda\) is unknown.
+
+The maximum likelihood estimator is
+
+\[
+\hat{\lambda}=\bar{x}=2.55.
+\]
+
+Therefore, the fitted null model is
+
+\[
+\boxed{
+X_i^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(2.55).
+}
+\]
+
+This produces artificial datasets that satisfy the null model while
+retaining the same sample size as the original data.
+
+The bootstrap therefore asks:
+
+\begin{quote}
+If the fitted Poisson model were the data-generating mechanism, what
+would the statistic \(S^2/\bar X\) look like across repeated samples of
+size 20?
+\end{quote}
+
+\hypertarget{why-must-the-bootstrap-samples-also-have-n20}{%
+\subsubsection{\texorpdfstring{26. Why must the bootstrap samples also
+have
+\(n=20\)?}{26. Why must the bootstrap samples also have n=20?}}\label{why-must-the-bootstrap-samples-also-have-n20}}
+
+The observed statistic was calculated from
+
+\[
+n=20
+\]
+
+observations.
+
+Its sampling distribution depends on sample size.
+
+Therefore, each bootstrap sample must also contain exactly
+
+\[
+\boxed{n=20}
+\]
+
+observations.
+
+If we simulated samples of size 100 instead, we would be approximating
+the distribution of a statistic based on 100 observations, which is not
+the distribution relevant to our observed statistic.
+
+Thus the bootstrap reproduces the original sample size.
+
+\hypertarget{why-are-bootstrap-observations-iid}{%
+\subsubsection{27. Why are bootstrap observations
+iid?}\label{why-are-bootstrap-observations-iid}}
+
+The fitted null model is
+
+\[
+X_i^*\overset{iid}{\sim}
+\operatorname{Poisson}(\hat{\lambda}).
+\]
+
+Therefore each bootstrap observation:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  follows the same Poisson distribution;
+\item
+  is generated independently of the others.
+\end{enumerate}
+
+This reproduces the iid sampling assumption used in the original
+statistical model.
+
+For each bootstrap replication \(b\),
+
+\[
+X_{b1}^*,\ldots,X_{bn}^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(2.55).
+\]
+
+\hypertarget{why-do-we-repeat-the-bootstrap-m-times}{%
+\subsubsection{\texorpdfstring{28. Why do we repeat the bootstrap \(M\)
+times?}{28. Why do we repeat the bootstrap M times?}}\label{why-do-we-repeat-the-bootstrap-m-times}}
+
+One simulated sample produces only one simulated value
+
+\[
+\hat{\phi}^*.
+\]
+
+That is insufficient to characterize its distribution.
+
+Therefore, we generate
+
+\[
+M
+\]
+
+independent bootstrap samples.
+
+This produces
+
+\[
+\hat{\phi}_1^*,
+\hat{\phi}_2^*,
+\ldots,
+\hat{\phi}_M^*.
+\]
+
+The empirical distribution of these values approximates the null
+sampling distribution of the statistic.
+
+The number \(M\) controls \textbf{Monte Carlo error}, not the original
+sample size.
+
+Thus:
+
+\[
+n=20
+\]
+
+describes the size of each dataset, while
+
+\[
+M
+\]
+
+describes how many simulated datasets we generate.
+
+\hypertarget{bootstrap-distribution-of-the-dispersion-statistic}{%
+\subsubsection{29. Bootstrap distribution of the dispersion
+statistic}\label{bootstrap-distribution-of-the-dispersion-statistic}}
+
+For bootstrap replication \(b\), generate
+
+\[
+X_{b1}^*,\ldots,X_{bn}^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(2.55).
+\]
+
+Calculate
+
+\[
+\bar X_b^*
+=
+\frac1n\sum_{i=1}^{n}X_{bi}^*
+\]
+
+and
+
+\[
+S_b^{*2}
+=
+\frac1{n-1}
+\sum_{i=1}^{n}
+(X_{bi}^*-\bar X_b^*)^2.
+\]
+
+Then calculate
+
+\[
+\boxed{
+\hat{\phi}_b^*
+=
+\frac{S_b^{*2}}{\bar X_b^*}.
+}
+\]
+
+After \(M\) replications we obtain
+
+\[
+\hat{\phi}_1^*,\ldots,\hat{\phi}_M^*.
+\]
+
+These values form the empirical parametric-bootstrap approximation to
+the null distribution of the dispersion statistic.
+
+\hypertarget{part-v-monte-carlo-inference}{%
+\subsection{Part V --- Monte Carlo
+Inference}\label{part-v-monte-carlo-inference}}
+
+\hypertarget{empirical-p-value}{%
+\subsubsection{30. Empirical p-value}\label{empirical-p-value}}
+
+The theoretical one-sided p-value is
+
+\[
+p
+=
+P_{H_0}
+\left(
+\hat{\phi}\geq\hat{\phi}_{obs}
+\right).
+\]
+
+This probability is difficult to derive analytically for the statistic
+
+\[
+\hat{\phi}=\frac{S^2}{\bar X}.
+\]
+
+Therefore, approximate it using the bootstrap.
+
+Define
+
+\[
+I_b
+=
+\begin{cases}
+1,
+&
+\hat{\phi}_b^*
+\geq
+\hat{\phi}_{obs},
+\\
+0,
+&
+\hat{\phi}_b^*
+<
+\hat{\phi}_{obs}.
+\end{cases}
+\]
+
+Then the Monte Carlo estimator is
+
+\[
+\boxed{
+\hat p
+=
+\frac1M
+\sum_{b=1}^{M}I_b.
+}
+\]
+
+Equivalently,
+
+\[
+\boxed{
+\hat p
+=
+\frac{
+\#\{\hat{\phi}_b^*
+\geq\hat{\phi}_{obs}\}
+}{M}.
+}
+\]
+
+\hypertarget{tail-convention}{%
+\paragraph{Tail convention}\label{tail-convention}}
+
+The project description asks for the proportion of bootstrap statistics
+that are greater than the observed statistic.
+
+For hypothesis testing, it is conventional to define the upper-tail
+probability as the probability of obtaining a value \textbf{at least as
+extreme as} the observed value:
+
+\[
+p=P_{H_0}(T\ge T_{\mathrm{obs}}).
+\]
+
+Therefore, the implementation uses
+
+\[
+I(\hat\phi_b^*\ge\hat\phi_{\mathrm{obs}}).
+\]
+
+The use of \(\ge\), rather than \(>\), is particularly relevant because
+the Poisson distribution is discrete and therefore the bootstrap
+statistic can have non-zero probability of ties.
+
+For completeness, a sensitivity calculation using \(>\) can also be
+reported. The scientific conclusion is unchanged in this dataset.
+
+\hypertarget{expectation-of-the-monte-carlo-p-value-estimator}{%
+\subsubsection{31. Expectation of the Monte Carlo p-value
+estimator}\label{expectation-of-the-monte-carlo-p-value-estimator}}
+
+Under the null distribution,
+
+\[
+I_b\sim\operatorname{Bernoulli}(p).
+\]
+
+Therefore,
+
+\[
+E[I_b]=p.
+\]
+
+Since
+
+\[
+\hat p
+=
+\frac1M\sum_{b=1}^{M}I_b,
+\]
+
+linearity of expectation gives
+
+\[
+E[\hat p]
+=
+\frac1M\sum_{b=1}^{M}E[I_b].
+\]
+
+Hence,
+
+\[
+E[\hat p]
+=
+\frac1M(Mp)
+=
+p.
+\]
+
+Therefore,
+
+\[
+\boxed{
+E[\hat p]=p.
+}
+\]
+
+Thus the simple Monte Carlo tail-proportion estimator is unbiased for
+the corresponding simulation probability.
+
+\hypertarget{variance-of-the-monte-carlo-p-value-estimator}{%
+\subsubsection{32. Variance of the Monte Carlo p-value
+estimator}\label{variance-of-the-monte-carlo-p-value-estimator}}
+
+Since
+
+\[
+I_b\sim\operatorname{Bernoulli}(p),
+\]
+
+we have
+
+\[
+\operatorname{Var}(I_b)=p(1-p).
+\]
+
+Assuming independent bootstrap replications,
+
+\[
+\operatorname{Var}(\hat p)
+=
+\operatorname{Var}
+\left(
+\frac1M\sum_{b=1}^{M}I_b
+\right).
+\]
+
+Therefore,
+
+\[
+\operatorname{Var}(\hat p)
+=
+\frac1{M^2}
+\sum_{b=1}^{M}p(1-p).
+\]
+
+Hence,
+
+\[
+\boxed{
+\operatorname{Var}(\hat p)
+=
+\frac{p(1-p)}{M}.
+}
+\]
+
+The Monte Carlo standard error is therefore
+
+\[
+\boxed{
+SE_{MC}(\hat p)
+=
+\sqrt{\frac{p(1-p)}{M}}.
+}
+\]
+
+Since \(p\) is unknown, estimate it using \(\hat p\):
+
+\[
+\boxed{
+\widehat{SE}_{MC}
+=
+\sqrt{
+\frac{\hat p(1-\hat p)}{M}
+}.
+}
+\]
+
+\hypertarget{monte-carlo-convergence}{%
+\subsubsection{33. Monte Carlo
+convergence}\label{monte-carlo-convergence}}
+
+Because
+
+\[
+I_1,\ldots,I_M
+\]
+
+are iid Bernoulli random variables with finite expectation \(p\), the
+Law of Large Numbers gives
+
+\[
+\frac1M\sum_{b=1}^{M}I_b
+\overset{p}{\longrightarrow}
+p
+\]
+
+as
+
+\[
+M\to\infty.
+\]
+
+Therefore,
+
+\[
+\boxed{
+\hat p_M
+\overset{p}{\longrightarrow}
+p.
+}
+\]
+
+This is the theoretical reason that increasing the number of bootstrap
+replications improves the numerical stability of the Monte Carlo
+estimate.
+
+However, the convergence rate is
+
+\[
+O(M^{-1/2}),
+\]
+
+so increasing \(M\) has diminishing returns.
+
+\hypertarget{choosing-the-number-of-bootstrap-replications}{%
+\subsubsection{34. Choosing the number of bootstrap
+replications}\label{choosing-the-number-of-bootstrap-replications}}
+
+The Monte Carlo standard error is
+
+\[
+SE_{MC}
+=
+\sqrt{
+\frac{p(1-p)}{M}
+}.
+\]
+
+Since
+
+\[
+p(1-p)\leq\frac14,
+\]
+
+we obtain the conservative bound
+
+\[
+SE_{MC}
+\leq
+\frac{1}{2\sqrt M}.
+\]
+
+For example, requiring
+
+\[
+SE_{MC}\leq0.005
+\]
+
+gives
+
+\[
+\frac1{2\sqrt M}\leq0.005.
+\]
+
+Therefore,
+
+\[
+M\geq10000.
+\]
+
+Thus \(M=10,000\) is already a reasonable minimum for a preliminary
+analysis.
+
+For the final analysis, we will use a larger value, such as
+
+\[
+\boxed{M=100,000},
+\]
+
+provided computational resources are adequate.
+
+We will also empirically examine convergence as \(M\) increases.
+
+\hypertarget{reproducibility}{%
+\subsubsection{35. Reproducibility}\label{reproducibility}}
+
+Monte Carlo simulation uses pseudorandom numbers.
+
+Therefore, different random seeds can produce slightly different
+bootstrap samples and hence slightly different estimates of the Monte
+Carlo p-value.
+
+A random seed allows us to reproduce a particular simulation.
+
+Importantly:
+
+\begin{quote}
+The random seed is a computational reproducibility device, not a
+statistical assumption.
+\end{quote}
+
+We will later investigate sensitivity to different seeds.
+
+\hypertarget{potential-numerical-issue-bar-x0}{%
+\subsubsection{\texorpdfstring{36. Potential numerical issue:
+\(\bar X^*=0\)}{36. Potential numerical issue: \textbackslash bar X\^{}*=0}}\label{potential-numerical-issue-bar-x0}}
+
+The bootstrap statistic is
+
+\[
+\hat{\phi}^*
+=
+\frac{S^{*2}}{\bar X^*}.
+\]
+
+Because Poisson observations are non-negative,
+
+\[
+\bar X^*=0
+\]
+
+can occur only if every observation in the bootstrap sample is zero.
+
+In that event,
+
+\[
+S^{*2}=0
+\]
+
+and therefore the ratio becomes
+
+\[
+\frac00,
+\]
+
+which is mathematically undefined.
+
+Under the fitted model,
+
+\[
+X_i^*\sim\operatorname{Poisson}(2.55),
+\]
+
+the probability that all 20 observations are zero is
+
+\[
+P(\bar X^*=0)
+=
+P(X_1^*=0,\ldots,X_{20}^*=0)
+=
+(e^{-2.55})^{20}
+=
+e^{-51}.
+\]
+
+This is approximately
+
+\[
+7.18\times10^{-23},
+\]
+
+so it is effectively negligible in this application.
+
+For computational robustness, if an all-zero bootstrap sample occurs, we
+will assign the test statistic the value
+
+\[
+\hat{\phi}^*=0.
+\]
+
+This is a computational convention, not a claim that \(0/0=0\). It
+simply ensures that the impossible-to-negligible special case does not
+cause the R calculation to fail.
+
+\hypertarget{analysis-pipeline}{%
+\subsubsection{Analysis Pipeline}\label{analysis-pipeline}}
+
+The complete statistical procedure can be summarized as follows:
+
+\[
+\boxed{\text{Observed data}}
+\]
+
+\[
+\downarrow
+\]
+
+\[
+\bar{x}=2.55,
+\qquad
+s^2=9.839474
+\]
+
+\[
+\downarrow
+\]
+
+\[
+\boxed{
+\hat{\phi}_{obs}
+=
+\frac{s^2}{\bar{x}}
+=
+3.8586
+}
+\]
+
+\[
+\downarrow
+\]
+
+\hypertarget{fit-the-null-model}{%
+\paragraph{Fit the null model}\label{fit-the-null-model}}
+
+\[
+H_0:X_i\overset{iid}{\sim}\operatorname{Poisson}(\lambda)
+\]
+
+\[
+\downarrow
+\]
+
+\hypertarget{estimate-the-unknown-parameter}{%
+\paragraph{Estimate the unknown
+parameter}\label{estimate-the-unknown-parameter}}
+
+\[
+\hat{\lambda}=\bar{x}=2.55
+\]
+
+\[
+\downarrow
+\]
+
+\hypertarget{generate-bootstrap-samples}{%
+\paragraph{Generate bootstrap
+samples}\label{generate-bootstrap-samples}}
+
+For
+
+\[
+b=1,\ldots,M,
+\]
+
+generate
+
+\[
+X_{b1}^*,\ldots,X_{bn}^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(2.55).
+\]
+
+\[
+\downarrow
+\]
+
+\hypertarget{calculate-the-statistic-for-each-bootstrap-sample}{%
+\paragraph{Calculate the statistic for each bootstrap
+sample}\label{calculate-the-statistic-for-each-bootstrap-sample}}
+
+\[
+\hat{\phi}_b^*
+=
+\frac{S_b^{*2}}{\bar X_b^*}
+\]
+
+\[
+\downarrow
+\]
+
+\hypertarget{approximate-the-upper-tail-probability}{%
+\paragraph{Approximate the upper-tail
+probability}\label{approximate-the-upper-tail-probability}}
+
+\[
+\hat p_{\mathrm{MC}}
+=
+\frac1M
+\sum_{b=1}^{M}
+I\left(
+\hat{\phi}_b^*
+\ge
+\hat{\phi}_{obs}
+\right)
+\]
+
+\[
+\downarrow
+\]
+
+\hypertarget{statistical-decision}{%
+\paragraph{Statistical decision}\label{statistical-decision}}
+
+\[
+\hat p_{\mathrm{MC}}<\alpha
+\quad\Longrightarrow\quad
+\text{Reject }H_0.
+\]
+
+This separates the mathematical model, parameter estimation, simulation,
+test statistic, Monte Carlo approximation, and final decision into
+distinct stages.
+
+\hypertarget{part-vi-r-implementation}{%
+\subsection{PART VI --- R
+implementation}\label{part-vi-r-implementation}}
+
+\hypertarget{parameters}{%
+\subsubsection{37. Parameters}\label{parameters}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Core parameters}
+\NormalTok{n \textless{}{-}}\StringTok{ }\KeywordTok{length}\NormalTok{(x)}
+\NormalTok{lambda\_hat \textless{}{-}}\StringTok{ }\KeywordTok{mean}\NormalTok{(x)}
+
+\CommentTok{\# Final number of bootstrap replications}
+\NormalTok{M \textless{}{-}}\StringTok{ }\DecValTok{100000}
+
+\CommentTok{\# Reproducible seed}
+\NormalTok{bootstrap\_seed \textless{}{-}}\StringTok{ }\DecValTok{202650}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"n ="}\NormalTok{, n, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## n = 20
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"lambda\_hat ="}\NormalTok{, lambda\_hat, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## lambda_hat = 2.55
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"M ="}\NormalTok{, M, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## M = 100000
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"seed ="}\NormalTok{, bootstrap\_seed, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## seed = 202650
+\end{verbatim}
+
+\hypertarget{small-bootstrap-demonstration}{%
+\subsubsection{38. Small bootstrap
+demonstration}\label{small-bootstrap-demonstration}}
+
+Before running \(M=100,000\) replications, we first demonstrate the
+algorithm with
+
+\[
+M=5.
+\]
+
+This is \textbf{not} sufficient for final inference.
+
+It is only used to make every step visible.
+
+For each replication:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Generate \(n=20\) iid Poisson observations.
+\item
+  Calculate the bootstrap mean.
+\item
+  Calculate the bootstrap sample variance.
+\item
+  Calculate the variance-to-mean ratio.
+\item
+  Store the result.
+\end{enumerate}
+
+The final analysis will use a much larger \(M\).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Small demonstration}
+\KeywordTok{set.seed}\NormalTok{(}\DecValTok{202650}\NormalTok{)}
+
+\NormalTok{M\_demo \textless{}{-}}\StringTok{ }\DecValTok{5}
+
+\NormalTok{demo\_results \textless{}{-}}\StringTok{ }\KeywordTok{vector}\NormalTok{(}\StringTok{"list"}\NormalTok{, M\_demo)}
+
+\ControlFlowTok{for}\NormalTok{ (b }\ControlFlowTok{in} \KeywordTok{seq\_len}\NormalTok{(M\_demo)) \{}
+  
+  \CommentTok{\# Step 1: generate one iid Poisson sample of size n}
+\NormalTok{  x\_star \textless{}{-}}\StringTok{ }\KeywordTok{rpois}\NormalTok{(n, }\DataTypeTok{lambda =}\NormalTok{ lambda\_hat)}
+  
+  \CommentTok{\# Step 2: calculate bootstrap mean}
+\NormalTok{  mean\_star \textless{}{-}}\StringTok{ }\KeywordTok{mean}\NormalTok{(x\_star)}
+  
+  \CommentTok{\# Step 3: calculate bootstrap sample variance}
+\NormalTok{  variance\_star \textless{}{-}}\StringTok{ }\KeywordTok{var}\NormalTok{(x\_star)}
+  
+  \CommentTok{\# Step 4: calculate dispersion ratio}
+  \ControlFlowTok{if}\NormalTok{ (mean\_star }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{) \{}
+\NormalTok{    phi\_star \textless{}{-}}\StringTok{ }\DecValTok{0}
+\NormalTok{  \} }\ControlFlowTok{else}\NormalTok{ \{}
+\NormalTok{    phi\_star \textless{}{-}}\StringTok{ }\NormalTok{variance\_star }\OperatorTok{/}\StringTok{ }\NormalTok{mean\_star}
+\NormalTok{  \}}
+  
+\NormalTok{  demo\_results[[b]] \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+    \DataTypeTok{replication =}\NormalTok{ b,}
+    \DataTypeTok{mean\_star =}\NormalTok{ mean\_star,}
+    \DataTypeTok{variance\_star =}\NormalTok{ variance\_star,}
+    \DataTypeTok{phi\_star =}\NormalTok{ phi\_star}
+\NormalTok{  )}
+\NormalTok{\}}
+
+\NormalTok{demo\_results\_df \textless{}{-}}\StringTok{ }\KeywordTok{bind\_rows}\NormalTok{(demo\_results)}
+
+\KeywordTok{print}\NormalTok{(demo\_results\_df)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   replication mean_star variance_star  phi_star
+## 1           1      2.40     3.0947368 1.2894737
+## 2           2      2.95     1.9447368 0.6592328
+## 3           3      3.00     2.0000000 0.6666667
+## 4           4      2.35     0.8710526 0.3706607
+## 5           5      2.55     3.3131579 1.2992776
+\end{verbatim}
+
+\hypertarget{demonstrate-one-bootstrap-sample-in-detail}{%
+\subsubsection{39. Demonstrate one bootstrap sample in
+detail}\label{demonstrate-one-bootstrap-sample-in-detail}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{set.seed}\NormalTok{(}\DecValTok{202650}\NormalTok{)}
+
+\CommentTok{\# Generate exactly one bootstrap sample}
+\NormalTok{x\_star\_example \textless{}{-}}\StringTok{ }\KeywordTok{rpois}\NormalTok{(n, }\DataTypeTok{lambda =}\NormalTok{ lambda\_hat)}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Bootstrap sample:}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Bootstrap sample:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{print}\NormalTok{(x\_star\_example)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  [1] 3 1 3 2 6 2 7 2 3 1 3 2 2 4 0 1 0 3 1 2
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{Bootstrap mean:}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Bootstrap mean:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{print}\NormalTok{(}\KeywordTok{mean}\NormalTok{(x\_star\_example))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] 2.4
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{Bootstrap sample variance:}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Bootstrap sample variance:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{print}\NormalTok{(}\KeywordTok{var}\NormalTok{(x\_star\_example))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] 3.094737
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{Bootstrap dispersion ratio:}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Bootstrap dispersion ratio:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{if}\NormalTok{ (}\KeywordTok{mean}\NormalTok{(x\_star\_example) }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{) \{}
+  \KeywordTok{print}\NormalTok{(}\DecValTok{0}\NormalTok{)}
+\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
+  \KeywordTok{print}\NormalTok{(}\KeywordTok{var}\NormalTok{(x\_star\_example) }\OperatorTok{/}\StringTok{ }\KeywordTok{mean}\NormalTok{(x\_star\_example))}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] 1.289474
+\end{verbatim}
+
+\hypertarget{full-parametric-bootstrap-algorithm}{%
+\subsubsection{40. Full parametric bootstrap
+algorithm}\label{full-parametric-bootstrap-algorithm}}
+
+We now implement the complete algorithm.
+
+For
+
+\[
+b=1,\ldots,M,
+\]
+
+we generate
+
+\[
+X_{b1}^*,\ldots,X_{bn}^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(\hat\lambda).
+\]
+
+Then calculate
+
+\[
+\bar X_b^*
+=
+\frac1n\sum_{i=1}^{n}X_{bi}^*
+\]
+
+and
+
+\[
+S_b^{*2}
+=
+\frac1{n-1}
+\sum_{i=1}^{n}
+(X_{bi}^*-\bar X_b^*)^2.
+\]
+
+Finally,
+
+\[
+\hat{\phi}_b^*
+=
+\frac{S_b^{*2}}{\bar X_b^*}.
+\]
+
+We store all \(M\) values of \(\hat{\phi}_b^*\).
+
+\hypertarget{efficient-bootstrap-generation}{%
+\subsubsection{41. Efficient bootstrap
+generation}\label{efficient-bootstrap-generation}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# ============================================================}
+\CommentTok{\# Full parametric bootstrap}
+\CommentTok{\# ============================================================}
+
+\KeywordTok{set.seed}\NormalTok{(bootstrap\_seed)}
+
+\CommentTok{\# Generate M x n bootstrap observations}
+\NormalTok{bootstrap\_matrix \textless{}{-}}\StringTok{ }\KeywordTok{matrix}\NormalTok{(}
+  \KeywordTok{rpois}\NormalTok{(M }\OperatorTok{*}\StringTok{ }\NormalTok{n, }\DataTypeTok{lambda =}\NormalTok{ lambda\_hat),}
+  \DataTypeTok{nrow =}\NormalTok{ M,}
+  \DataTypeTok{ncol =}\NormalTok{ n}
+\NormalTok{)}
+
+\CommentTok{\# Bootstrap sample means}
+\NormalTok{bootstrap\_means \textless{}{-}}\StringTok{ }\KeywordTok{rowMeans}\NormalTok{(bootstrap\_matrix)}
+
+\CommentTok{\# Bootstrap sample variances}
+\CommentTok{\# Using:}
+\CommentTok{\# S\^{}2 = [sum(X\_i\^{}2) {-} n * mean(X)\^{}2] / (n {-} 1)}
+\NormalTok{bootstrap\_variances \textless{}{-}}\StringTok{ }\NormalTok{(}
+  \KeywordTok{rowSums}\NormalTok{(bootstrap\_matrix}\OperatorTok{\^{}}\DecValTok{2}\NormalTok{) }\OperatorTok{{-}}
+\StringTok{    }\NormalTok{n }\OperatorTok{*}\StringTok{ }\NormalTok{bootstrap\_means}\OperatorTok{\^{}}\DecValTok{2}
+\NormalTok{) }\OperatorTok{/}\StringTok{ }\NormalTok{(n }\OperatorTok{{-}}\StringTok{ }\DecValTok{1}\NormalTok{)}
+
+\CommentTok{\# Bootstrap dispersion ratios}
+\NormalTok{bootstrap\_phi \textless{}{-}}\StringTok{ }\KeywordTok{ifelse}\NormalTok{(}
+\NormalTok{  bootstrap\_means }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{,}
+  \DecValTok{0}\NormalTok{, }\CommentTok{\# Zero change}
+\NormalTok{  bootstrap\_variances }\OperatorTok{/}\StringTok{ }\NormalTok{bootstrap\_means}
+\NormalTok{)}
+
+\NormalTok{zero\_mean\_samples \textless{}{-}}\StringTok{ }\KeywordTok{sum}\NormalTok{(bootstrap\_means }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{)}
+
+\CommentTok{\# Store results in a data frame}
+\NormalTok{bootstrap\_results \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{replication =} \KeywordTok{seq\_len}\NormalTok{(M),}
+  \DataTypeTok{mean\_star =}\NormalTok{ bootstrap\_means,}
+  \DataTypeTok{variance\_star =}\NormalTok{ bootstrap\_variances,}
+  \DataTypeTok{phi\_star =}\NormalTok{ bootstrap\_phi}
+\NormalTok{)}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Bootstrap completed.}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Bootstrap completed.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Number of replications:"}\NormalTok{, }\KeywordTok{nrow}\NormalTok{(bootstrap\_results), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Number of replications: 100000
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Observations per replication:"}\NormalTok{, }\KeywordTok{ncol}\NormalTok{(bootstrap\_matrix), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Observations per replication: 20
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"All{-}zero bootstrap samples:"}\NormalTok{, zero\_mean\_samples, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## All-zero bootstrap samples: 0
+\end{verbatim}
+
+\hypertarget{validate-bootstrap-dimensions}{%
+\subsubsection{42. Validate bootstrap
+dimensions}\label{validate-bootstrap-dimensions}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Bootstrap structural validation}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Expected number of replications:"}\NormalTok{, M, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Expected number of replications: 100000
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Actual number of replications:"}\NormalTok{, }\KeywordTok{nrow}\NormalTok{(bootstrap\_matrix), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Actual number of replications: 100000
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Expected observations per sample:"}\NormalTok{, n, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Expected observations per sample: 20
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Actual observations per sample:"}\NormalTok{, }\KeywordTok{ncol}\NormalTok{(bootstrap\_matrix), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Actual observations per sample: 20
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{stopifnot}\NormalTok{(}\KeywordTok{nrow}\NormalTok{(bootstrap\_matrix) }\OperatorTok{==}\StringTok{ }\NormalTok{M)}
+\KeywordTok{stopifnot}\NormalTok{(}\KeywordTok{ncol}\NormalTok{(bootstrap\_matrix) }\OperatorTok{==}\StringTok{ }\NormalTok{n)}
+\KeywordTok{stopifnot}\NormalTok{(}\KeywordTok{length}\NormalTok{(bootstrap\_phi) }\OperatorTok{==}\StringTok{ }\NormalTok{M)}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{Bootstrap dimension checks passed.}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Bootstrap dimension checks passed.
+\end{verbatim}
+
+\hypertarget{check-missing-and-invalid-values}{%
+\subsubsection{43. Check missing and invalid
+values}\label{check-missing-and-invalid-values}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Check for numerical problems}
+
+\NormalTok{bootstrap\_diagnostics \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{missing\_mean =} \KeywordTok{sum}\NormalTok{(}\KeywordTok{is.na}\NormalTok{(bootstrap\_means)),}
+  \DataTypeTok{missing\_variance =} \KeywordTok{sum}\NormalTok{(}\KeywordTok{is.na}\NormalTok{(bootstrap\_variances)),}
+  \DataTypeTok{undefined\_phi =} \KeywordTok{sum}\NormalTok{(}\KeywordTok{is.na}\NormalTok{(bootstrap\_phi)),}
+  \DataTypeTok{infinite\_phi =} \KeywordTok{sum}\NormalTok{(}\KeywordTok{is.infinite}\NormalTok{(bootstrap\_phi)),}
+  \DataTypeTok{negative\_phi =} \KeywordTok{sum}\NormalTok{(bootstrap\_phi }\OperatorTok{\textless{}}\StringTok{ }\DecValTok{0}\NormalTok{, }\DataTypeTok{na.rm =} \OtherTok{TRUE}\NormalTok{),}
+  \DataTypeTok{zero\_mean\_samples =} \KeywordTok{sum}\NormalTok{(bootstrap\_means }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{)}
+\NormalTok{)}
+
+\KeywordTok{print}\NormalTok{(bootstrap\_diagnostics)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   missing_mean missing_variance undefined_phi infinite_phi negative_phi
+## 1            0                0             0            0            0
+##   zero_mean_samples
+## 1                 0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Means and variances should contain no missing values}
+\KeywordTok{stopifnot}\NormalTok{(}\OperatorTok{!}\KeywordTok{anyNA}\NormalTok{(bootstrap\_means))}
+\KeywordTok{stopifnot}\NormalTok{(}\OperatorTok{!}\KeywordTok{anyNA}\NormalTok{(bootstrap\_variances))}
+
+\CommentTok{\# Infinite and negative dispersion ratios should not occur}
+\KeywordTok{stopifnot}\NormalTok{(}\OperatorTok{!}\KeywordTok{any}\NormalTok{(}\KeywordTok{is.infinite}\NormalTok{(bootstrap\_phi)))}
+\KeywordTok{stopifnot}\NormalTok{(}\KeywordTok{all}\NormalTok{(bootstrap\_phi }\OperatorTok{\textgreater{}=}\StringTok{ }\DecValTok{0}\NormalTok{, }\DataTypeTok{na.rm =} \OtherTok{TRUE}\NormalTok{))}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{Bootstrap numerical checks passed.}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Bootstrap numerical checks passed.
+\end{verbatim}
+
+\hypertarget{part-vii-bootstrap-distribution}{%
+\subsection{PART VII --- Bootstrap
+distribution}\label{part-vii-bootstrap-distribution}}
+
+\hypertarget{describing-the-bootstrap-distribution}{%
+\subsubsection{44. Describing the bootstrap
+distribution}\label{describing-the-bootstrap-distribution}}
+
+The bootstrap values
+
+\[
+\hat{\phi}_1^*,\ldots,\hat{\phi}_M^*
+\]
+
+form an empirical approximation to the null distribution of the
+dispersion statistic.
+
+We should inspect:
+
+\begin{itemize}
+\tightlist
+\item
+  mean,
+\item
+  median,
+\item
+  standard deviation,
+\item
+  quantiles,
+\item
+  minimum,
+\item
+  maximum.
+\end{itemize}
+
+The distribution is not expected to be symmetric in general because the
+statistic is a ratio of two random quantities.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{bootstrap\_summary \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{mean =} \KeywordTok{mean}\NormalTok{(bootstrap\_phi),}
+  \DataTypeTok{median =} \KeywordTok{median}\NormalTok{(bootstrap\_phi),}
+  \DataTypeTok{sd =} \KeywordTok{sd}\NormalTok{(bootstrap\_phi),}
+  \DataTypeTok{min =} \KeywordTok{min}\NormalTok{(bootstrap\_phi),}
+  \DataTypeTok{q025 =} \KeywordTok{quantile}\NormalTok{(bootstrap\_phi, }\FloatTok{0.025}\NormalTok{),}
+  \DataTypeTok{q25 =} \KeywordTok{quantile}\NormalTok{(bootstrap\_phi, }\FloatTok{0.25}\NormalTok{),}
+  \DataTypeTok{q75 =} \KeywordTok{quantile}\NormalTok{(bootstrap\_phi, }\FloatTok{0.75}\NormalTok{),}
+  \DataTypeTok{q975 =} \KeywordTok{quantile}\NormalTok{(bootstrap\_phi, }\FloatTok{0.975}\NormalTok{),}
+  \DataTypeTok{max =} \KeywordTok{max}\NormalTok{(bootstrap\_phi)}
+\NormalTok{)}
+
+\KeywordTok{print}\NormalTok{(bootstrap\_summary)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##           mean    median        sd       min      q025       q25     q75
+## 2.5% 0.9985642 0.9642502 0.3204153 0.1345029 0.4842105 0.7737962 1.18797
+##         q975     max
+## 2.5% 1.72705 3.84897
+\end{verbatim}
+
+\hypertarget{quantiles}{%
+\subsubsection{45. Quantiles}\label{quantiles}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Selected empirical quantiles}
+\KeywordTok{quantile}\NormalTok{(}
+\NormalTok{  bootstrap\_phi,}
+  \DataTypeTok{probs =} \KeywordTok{c}\NormalTok{(}
+    \DecValTok{0}\NormalTok{,}
+    \FloatTok{0.01}\NormalTok{,}
+    \FloatTok{0.025}\NormalTok{,}
+    \FloatTok{0.05}\NormalTok{,}
+    \FloatTok{0.10}\NormalTok{,}
+    \FloatTok{0.25}\NormalTok{,}
+    \FloatTok{0.50}\NormalTok{,}
+    \FloatTok{0.75}\NormalTok{,}
+    \FloatTok{0.90}\NormalTok{,}
+    \FloatTok{0.95}\NormalTok{,}
+    \FloatTok{0.975}\NormalTok{,}
+    \FloatTok{0.99}\NormalTok{,}
+    \DecValTok{1}
+\NormalTok{  )}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##        0%        1%      2.5%        5%       10%       25%       50%       75% 
+## 0.1345029 0.4152047 0.4842105 0.5460526 0.6234818 0.7737962 0.9642502 1.1879699 
+##       90%       95%     97.5%       99%      100% 
+## 1.4210526 1.5800672 1.7270502 1.9172932 3.8489703
+\end{verbatim}
+
+\hypertarget{bootstrap-histogram}{%
+\subsubsection{46. Bootstrap histogram}\label{bootstrap-histogram}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Colorblind{-}friendly palette}
+\NormalTok{cb\_blue \textless{}{-}}\StringTok{ "\#0072B2"}
+\NormalTok{cb\_orange \textless{}{-}}\StringTok{ "\#E69F00"}
+\NormalTok{cb\_red \textless{}{-}}\StringTok{ "\#D55E00"}
+\NormalTok{cb\_green \textless{}{-}}\StringTok{ "\#009E73"}
+\NormalTok{cb\_purple \textless{}{-}}\StringTok{ "\#CC79A7"}
+
+\NormalTok{p\_bootstrap\_hist \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  bootstrap\_results,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ phi\_star)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_histogram}\NormalTok{(}
+    \DataTypeTok{bins =} \DecValTok{80}\NormalTok{,}
+    \DataTypeTok{fill =}\NormalTok{ cb\_blue,}
+    \DataTypeTok{color =} \StringTok{"white"}\NormalTok{,}
+    \DataTypeTok{alpha =} \FloatTok{0.85}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_vline}\NormalTok{(}
+    \DataTypeTok{xintercept =} \DecValTok{1}\NormalTok{,}
+    \DataTypeTok{linetype =} \StringTok{"dashed"}\NormalTok{,}
+    \DataTypeTok{linewidth =} \FloatTok{0.9}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_green}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_vline}\NormalTok{(}
+    \DataTypeTok{xintercept =}\NormalTok{ phi\_obs,}
+    \DataTypeTok{linetype =} \StringTok{"solid"}\NormalTok{,}
+    \DataTypeTok{linewidth =} \FloatTok{1.1}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_red}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Parametric Bootstrap Null Distribution"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \KeywordTok{paste0}\NormalTok{(}
+      \StringTok{"M = "}\NormalTok{, }\KeywordTok{format}\NormalTok{(M, }\DataTypeTok{big.mark =} \StringTok{","}\NormalTok{),}
+      \StringTok{"; observed ratio = "}\NormalTok{, }\KeywordTok{round}\NormalTok{(phi\_obs, }\DecValTok{3}\NormalTok{)}
+\NormalTok{    ),}
+    \DataTypeTok{x =} \StringTok{"Bootstrap dispersion ratio"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Frequency"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(}
+\NormalTok{  p\_bootstrap\_hist}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-17-1.pdf}
+
+\hypertarget{add-density}{%
+\subsubsection{47. Add density}\label{add-density}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{p\_bootstrap\_density \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  bootstrap\_results,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ phi\_star)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_density}\NormalTok{(}
+    \DataTypeTok{fill =}\NormalTok{ cb\_blue,}
+    \DataTypeTok{alpha =} \FloatTok{0.35}\NormalTok{,}
+    \DataTypeTok{linewidth =} \FloatTok{0.8}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_vline}\NormalTok{(}
+    \DataTypeTok{xintercept =} \DecValTok{1}\NormalTok{,}
+    \DataTypeTok{linetype =} \StringTok{"dashed"}\NormalTok{,}
+    \DataTypeTok{linewidth =} \FloatTok{0.9}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_green}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_vline}\NormalTok{(}
+    \DataTypeTok{xintercept =}\NormalTok{ phi\_obs,}
+    \DataTypeTok{linewidth =} \FloatTok{1.1}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_red}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Bootstrap Density of the Dispersion Statistic"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \StringTok{"The green line is the Poisson benchmark; the red line is observed"}\NormalTok{,}
+    \DataTypeTok{x =} \StringTok{"Bootstrap dispersion ratio"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Density"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(}
+\NormalTok{  p\_bootstrap\_density}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-18-1.pdf}
+
+\hypertarget{empirical-cdf}{%
+\subsubsection{48. Empirical CDF}\label{empirical-cdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{p\_ecdf \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  bootstrap\_results,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ phi\_star)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{stat\_ecdf}\NormalTok{(}
+    \DataTypeTok{linewidth =} \DecValTok{1}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_blue}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_vline}\NormalTok{(}
+    \DataTypeTok{xintercept =}\NormalTok{ phi\_obs,}
+    \DataTypeTok{linewidth =} \FloatTok{1.1}\NormalTok{,}
+    \DataTypeTok{linetype =} \StringTok{"dashed"}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_red}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Empirical CDF of the Bootstrap Dispersion Statistic"}\NormalTok{,}
+    \DataTypeTok{x =} \StringTok{"Bootstrap dispersion ratio"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Empirical cumulative probability"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(}
+\NormalTok{  p\_ecdf}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-19-1.pdf}
+
+\hypertarget{part-viii-monte-carlo-p-value}{%
+\subsection{PART VIII --- Monte Carlo
+p-value}\label{part-viii-monte-carlo-p-value}}
+
+\hypertarget{calculating-the-monte-carlo-p-value}{%
+\subsubsection{49. Calculating the Monte Carlo
+p-value}\label{calculating-the-monte-carlo-p-value}}
+
+The observed statistic is
+
+\[
+\hat{\phi}_{obs}.
+\]
+
+We count how many bootstrap statistics satisfy
+
+\[
+\hat{\phi}_b^*
+\geq
+\hat{\phi}_{obs}.
+\]
+
+Let
+
+\[
+B=
+\sum_{b=1}^{M}
+I(
+\hat{\phi}_b^*
+\geq
+\hat{\phi}_{obs}
+).
+\]
+
+Then
+
+\[
+\boxed{
+\hat p=\frac{B}{M}.
+}
+\]
+
+This is the empirical upper-tail probability under the fitted null
+model.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Number of bootstrap statistics at least as large as the observed statistic}
+\NormalTok{B \textless{}{-}}\StringTok{ }\KeywordTok{sum}\NormalTok{(bootstrap\_phi }\OperatorTok{\textgreater{}=}\StringTok{ }\NormalTok{phi\_obs)}
+
+\CommentTok{\# Raw Monte Carlo tail{-}probability estimate}
+\NormalTok{p\_value\_raw \textless{}{-}}\StringTok{ }\NormalTok{B }\OperatorTok{/}\StringTok{ }\NormalTok{M}
+
+\CommentTok{\# Monte Carlo resolution}
+\NormalTok{p\_resolution \textless{}{-}}\StringTok{ }\DecValTok{1} \OperatorTok{/}\StringTok{ }\NormalTok{M}
+
+\CommentTok{\# Conservative upper bound based only on the absence of exceedances}
+\CommentTok{\# If B = 0, the empirical p{-}value is 0 but the true tail probability}
+\CommentTok{\# is not established to be exactly zero.}
+\NormalTok{p\_upper\_resolution \textless{}{-}}\StringTok{ }\ControlFlowTok{if}\NormalTok{ (B }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{) }\DecValTok{1} \OperatorTok{/}\StringTok{ }\NormalTok{M }\ControlFlowTok{else} \OtherTok{NA\_real\_}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Observed statistic ="}\NormalTok{, phi\_obs, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Observed statistic = 3.858617
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Bootstrap replications ="}\NormalTok{, M, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Bootstrap replications = 100000
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Exceedances ="}\NormalTok{, B, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Exceedances = 0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Raw Monte Carlo p{-}value ="}\NormalTok{, p\_value\_raw, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Raw Monte Carlo p-value = 0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Monte Carlo resolution ="}\NormalTok{, p\_resolution, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Monte Carlo resolution = 0.00001
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{if}\NormalTok{ (B }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{) \{}
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"No bootstrap statistic was at least as large as the observed statistic.}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"Therefore the raw Monte Carlo estimate is 0, with tail{-}probability}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{,}
+    \StringTok{"resolution 1/M ="}\NormalTok{, p\_resolution, }\StringTok{".}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## No bootstrap statistic was at least as large as the observed statistic.
+## Therefore the raw Monte Carlo estimate is 0, with tail-probability
+##  resolution 1/M = 0.00001 .
+\end{verbatim}
+
+\hypertarget{interpretation-when-no-bootstrap-exceedances-are-observed}{%
+\paragraph{Interpretation when no bootstrap exceedances are
+observed}\label{interpretation-when-no-bootstrap-exceedances-are-observed}}
+
+In the present simulation,
+
+\[
+M=100{,}000
+\]
+
+bootstrap samples were generated, and none of the simulated dispersion
+statistics was at least as large as the observed statistic:
+
+\[
+B=0.
+\]
+
+Therefore, the raw Monte Carlo estimate of the upper-tail probability is
+
+\[
+\widehat p_{\mathrm{MC}}
+=
+\frac{B}{M}
+=
+\frac{0}{100000}
+=
+0.
+\]
+
+However, this should \textbf{not} be interpreted as saying that the true
+p-value is exactly zero. A finite Monte Carlo experiment cannot
+establish that a probability is exactly zero.
+
+Instead, the result means that no exceedance was observed among the
+\(100{,}000\) simulated replications. The smallest positive probability
+that can be resolved by the simple empirical proportion is
+
+\[
+\frac{1}{M}
+=
+10^{-5}.
+\]
+
+Thus, the simulation provides very strong evidence that the upper-tail
+probability is smaller than the resolution of the simulation.
+
+The important distinction is therefore:
+
+\[
+\boxed{
+\widehat p_{\mathrm{MC}}=0
+\quad\text{does not mean}\quad
+p=0.
+}
+\]
+
+It means that zero exceedances were observed in \(M=100{,}000\) Monte
+Carlo replications.
+
+For a formal finite-simulation uncertainty statement, treating the
+exceedance count as a binomial count gives the one-sided 95\%
+Clopper--Pearson upper confidence bound
+
+\[
+1-(0.05)^{1/M}
+\approx 2.996\times10^{-5}.
+\]
+
+Thus even allowing for Monte Carlo uncertainty, the estimated upper-tail
+probability is extremely small and far below the chosen significance
+level
+
+\[
+\alpha=0.05.
+\]
+
+The statistical decision is therefore unchanged.
+
+\hypertarget{visualize-the-p-value-directly}{%
+\subsubsection{50. Visualize the p-value
+directly}\label{visualize-the-p-value-directly}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Bootstrap distribution with upper{-}tail region highlighted}
+
+\NormalTok{bootstrap\_plot\_df \textless{}{-}}\StringTok{ }\NormalTok{bootstrap\_results }\OperatorTok{\%\textgreater{}\%}
+\StringTok{  }\KeywordTok{mutate}\NormalTok{(}
+    \DataTypeTok{extreme =}\NormalTok{ phi\_star }\OperatorTok{\textgreater{}=}\StringTok{ }\NormalTok{phi\_obs}
+\NormalTok{  )}
+
+\NormalTok{p\_tail \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  bootstrap\_plot\_df,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ phi\_star)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_histogram}\NormalTok{(}
+    \DataTypeTok{data =} \KeywordTok{subset}\NormalTok{(bootstrap\_plot\_df, }\OperatorTok{!}\NormalTok{extreme),}
+    \DataTypeTok{bins =} \DecValTok{80}\NormalTok{,}
+    \DataTypeTok{fill =}\NormalTok{ cb\_blue,}
+    \DataTypeTok{color =} \StringTok{"white"}\NormalTok{,}
+    \DataTypeTok{alpha =} \FloatTok{0.8}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_histogram}\NormalTok{(}
+    \DataTypeTok{data =} \KeywordTok{subset}\NormalTok{(bootstrap\_plot\_df, extreme),}
+    \DataTypeTok{bins =} \DecValTok{80}\NormalTok{,}
+    \DataTypeTok{fill =}\NormalTok{ cb\_orange,}
+    \DataTypeTok{color =} \StringTok{"white"}\NormalTok{,}
+    \DataTypeTok{alpha =} \FloatTok{0.9}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_vline}\NormalTok{(}
+    \DataTypeTok{xintercept =}\NormalTok{ phi\_obs,}
+    \DataTypeTok{color =}\NormalTok{ cb\_red,}
+    \DataTypeTok{linewidth =} \FloatTok{1.2}\NormalTok{,}
+    \DataTypeTok{linetype =} \StringTok{"dashed"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Monte Carlo Upper{-}Tail Probability"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \KeywordTok{paste0}\NormalTok{(}
+      \StringTok{"Observed ratio = "}\NormalTok{, }\KeywordTok{round}\NormalTok{(phi\_obs, }\DecValTok{3}\NormalTok{),}
+      \StringTok{"; estimated p{-}value = "}\NormalTok{, }\KeywordTok{signif}\NormalTok{(p\_value\_raw, }\DecValTok{4}\NormalTok{)}
+\NormalTok{    ),}
+    \DataTypeTok{x =} \StringTok{"Bootstrap dispersion ratio"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Frequency"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(}
+\NormalTok{  p\_tail}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-21-1.pdf}
+
+\hypertarget{observed-statistic-versus-the-largest-simulated-value}{%
+\paragraph{Observed statistic versus the largest simulated
+value}\label{observed-statistic-versus-the-largest-simulated-value}}
+
+The largest bootstrap dispersion statistic obtained in the \(M=100000\)
+simulations was
+
+\[
+\max_b\hat\phi_b^*
+=
+3.848970.
+\]
+
+The observed statistic was
+
+\[
+\hat\phi_{\mathrm{obs}}
+=
+3.858617.
+\]
+
+Therefore,
+
+\[
+\hat\phi_{\mathrm{obs}}
+-
+\max_b\hat\phi_b^*
+\approx0.009647.
+\]
+
+Thus the observed statistic lies beyond the entire set of bootstrap
+statistics generated in this Monte Carlo experiment.
+
+This is consistent with the observed exceedance count
+
+\[
+B=0.
+\]
+
+It should nevertheless be interpreted as a finite Monte Carlo result
+rather than proof that the theoretical tail probability is exactly zero.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{tail\_zoom \textless{}{-}}\StringTok{ }\NormalTok{bootstrap\_results }\OperatorTok{\%\textgreater{}\%}
+\StringTok{  }\KeywordTok{filter}\NormalTok{(phi\_star }\OperatorTok{\textgreater{}=}\StringTok{ }\KeywordTok{quantile}\NormalTok{(phi\_star, }\FloatTok{0.99}\NormalTok{))}
+
+\NormalTok{p\_tail\_zoom \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  tail\_zoom,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ phi\_star)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_histogram}\NormalTok{(}
+    \DataTypeTok{bins =} \DecValTok{40}\NormalTok{,}
+    \DataTypeTok{fill =}\NormalTok{ cb\_blue,}
+    \DataTypeTok{color =} \StringTok{"white"}\NormalTok{,}
+    \DataTypeTok{alpha =} \FloatTok{0.85}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_vline}\NormalTok{(}
+    \DataTypeTok{xintercept =}\NormalTok{ phi\_obs,}
+    \DataTypeTok{color =}\NormalTok{ cb\_red,}
+    \DataTypeTok{linewidth =} \FloatTok{1.2}\NormalTok{,}
+    \DataTypeTok{linetype =} \StringTok{"dashed"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Upper Tail of the Bootstrap Distribution"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \KeywordTok{paste0}\NormalTok{(}
+      \StringTok{"Observed statistic = "}\NormalTok{, }\KeywordTok{round}\NormalTok{(phi\_obs, }\DecValTok{4}\NormalTok{),}
+      \StringTok{"; exceedances = "}\NormalTok{, B}
+\NormalTok{    ),}
+    \DataTypeTok{x =} \StringTok{"Bootstrap dispersion ratio"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Frequency"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(}
+\NormalTok{  p\_tail\_zoom}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-22-1.pdf}
+
+\hypertarget{statistical-decision-1}{%
+\subsubsection{51. Statistical decision}\label{statistical-decision-1}}
+
+Choose the significance level
+
+\[
+\boxed{\alpha=0.05}.
+\]
+
+The decision rule is
+
+\[
+\boxed{
+\hat p<\alpha
+\quad\Longrightarrow\quad
+\text{reject }H_0
+}
+\]
+
+and
+
+\[
+\boxed{
+\hat p\geq\alpha
+\quad\Longrightarrow\quad
+\text{fail to reject }H_0.
+}
+\]
+
+Importantly, failing to reject \(H_0\) does not prove that the Poisson
+model is true.
+
+Likewise, rejecting \(H_0\) specifically provides evidence against the
+Poisson mean-variance relationship being adequate.
+
+It does not by itself identify the cause of the overdispersion.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Statistical decision}
+\NormalTok{alpha \textless{}{-}}\StringTok{ }\FloatTok{0.05}
+
+\NormalTok{decision \textless{}{-}}\StringTok{ }\ControlFlowTok{if}\NormalTok{ (p\_value\_raw }\OperatorTok{\textless{}}\StringTok{ }\NormalTok{alpha) \{}
+  \StringTok{"Reject H0"}
+\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
+  \StringTok{"Fail to reject H0"}
+\NormalTok{\}}
+
+\NormalTok{decision\_text \textless{}{-}}\StringTok{ }\ControlFlowTok{if}\NormalTok{ (p\_value\_raw }\OperatorTok{\textless{}}\StringTok{ }\NormalTok{alpha) \{}
+  \StringTok{"There is statistically significant evidence of overdispersion relative to the fitted Poisson null model."}
+\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
+  \StringTok{"There is insufficient statistical evidence of overdispersion relative to the fitted Poisson null model."}
+\NormalTok{\}}
+
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Significance level alpha ="}\NormalTok{, alpha, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Significance level alpha = 0.05
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Monte Carlo p{-}value ="}\NormalTok{, p\_value\_raw, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Monte Carlo p-value = 0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Decision:"}\NormalTok{, decision, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Decision: Reject H0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(decision\_text, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## There is statistically significant evidence of overdispersion relative to the fitted Poisson null model.
+\end{verbatim}
+
+\hypertarget{part-ix-monte-carlo-uncertainty}{%
+\subsection{PART IX --- Monte Carlo
+uncertainty}\label{part-ix-monte-carlo-uncertainty}}
+
+\hypertarget{monte-carlo-uncertainty}{%
+\subsubsection{52. Monte Carlo
+uncertainty}\label{monte-carlo-uncertainty}}
+
+The estimated p-value itself is a Monte Carlo quantity.
+
+Its standard error is approximately
+
+\[
+\boxed{
+\widehat{SE}_{MC}
+=
+\sqrt{
+\frac{\hat p(1-\hat p)}{M}
+}.
+}
+\]
+
+This measures uncertainty caused by using a finite number of simulation
+replications.
+
+It is conceptually different from sampling uncertainty in the original
+20-car dataset.
+
+Thus we should report both:
+
+\[
+\hat p
+\]
+
+and
+
+\[
+\widehat{SE}_{MC}.
+\]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Monte Carlo uncertainty}
+
+\CommentTok{\# Monte Carlo standard error}
+\NormalTok{mcse \textless{}{-}}\StringTok{ }\OtherTok{NA\_real\_}
+
+\ControlFlowTok{if}\NormalTok{ (B }\OperatorTok{\textgreater{}}\StringTok{ }\DecValTok{0} \OperatorTok{\&\&}\StringTok{ }\NormalTok{B }\OperatorTok{\textless{}}\StringTok{ }\NormalTok{M) \{}
+
+\NormalTok{  mcse \textless{}{-}}\StringTok{ }\KeywordTok{sqrt}\NormalTok{(p\_value\_raw }\OperatorTok{*}\StringTok{ }\NormalTok{(}\DecValTok{1} \OperatorTok{{-}}\StringTok{ }\NormalTok{p\_value\_raw) }\OperatorTok{/}\StringTok{ }\NormalTok{M)}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"Estimated Monte Carlo p{-}value:"}\NormalTok{, p\_value\_raw, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"Monte Carlo standard error:"}\NormalTok{, mcse, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"Approximate 95\% Monte Carlo interval: ["}\NormalTok{,}
+    \KeywordTok{max}\NormalTok{(}\DecValTok{0}\NormalTok{, p\_value\_raw }\OperatorTok{{-}}\StringTok{ }\FloatTok{1.96} \OperatorTok{*}\StringTok{ }\NormalTok{mcse),}
+    \StringTok{", "}\NormalTok{,}
+    \KeywordTok{min}\NormalTok{(}\DecValTok{1}\NormalTok{, p\_value\_raw }\OperatorTok{+}\StringTok{ }\FloatTok{1.96} \OperatorTok{*}\StringTok{ }\NormalTok{mcse),}
+    \StringTok{"]}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{,}
+    \DataTypeTok{sep =} \StringTok{""}
+\NormalTok{  )}
+
+\NormalTok{\} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (B }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{) \{}
+
+  \CommentTok{\# One{-}sided 95\% Clopper{-}Pearson upper confidence bound}
+\NormalTok{  p\_upper\_}\DecValTok{95}\NormalTok{ \textless{}{-}}\StringTok{ }\DecValTok{1} \OperatorTok{{-}}\StringTok{ }\FloatTok{0.05}\OperatorTok{\^{}}\NormalTok{(}\DecValTok{1} \OperatorTok{/}\StringTok{ }\NormalTok{M)}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"Raw Monte Carlo p{-}value: 0}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"No exceedances were observed among"}\NormalTok{, M,}
+    \StringTok{"bootstrap replications.}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"Monte Carlo resolution 1/M:"}\NormalTok{, }\DecValTok{1} \OperatorTok{/}\StringTok{ }\NormalTok{M, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"One{-}sided 95\% upper confidence bound:"}\NormalTok{,}
+\NormalTok{    p\_upper\_}\DecValTok{95}\NormalTok{, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+\NormalTok{\} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (B }\OperatorTok{==}\StringTok{ }\NormalTok{M) \{}
+
+\NormalTok{  mcse \textless{}{-}}\StringTok{ }\KeywordTok{sqrt}\NormalTok{(p\_value\_raw }\OperatorTok{*}\StringTok{ }\NormalTok{(}\DecValTok{1} \OperatorTok{{-}}\StringTok{ }\NormalTok{p\_value\_raw) }\OperatorTok{/}\StringTok{ }\NormalTok{M)}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"Raw Monte Carlo p{-}value:"}\NormalTok{, p\_value\_raw, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"All bootstrap statistics were at least as large as the observed statistic.}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Raw Monte Carlo p-value: 0
+## No exceedances were observed among 100000 bootstrap replications.
+## Monte Carlo resolution 1/M: 0.00001 
+## One-sided 95% upper confidence bound: 0.00002995687
+\end{verbatim}
+
+\hypertarget{two-sources-of-uncertainty}{%
+\subsubsection{Two Sources of
+Uncertainty}\label{two-sources-of-uncertainty}}
+
+Two different sources of uncertainty should not be confused.
+
+\hypertarget{sampling-uncertainty}{%
+\paragraph{1. Sampling uncertainty}\label{sampling-uncertainty}}
+
+The original dataset contains only
+
+\[
+n=20
+\]
+
+cars. Therefore, the observed statistic
+
+\[
+\hat{\phi}_{obs}
+\]
+
+is itself random.
+
+This is the statistical uncertainty associated with the original
+experiment.
+
+\hypertarget{monte-carlo-uncertainty-1}{%
+\paragraph{2. Monte Carlo uncertainty}\label{monte-carlo-uncertainty-1}}
+
+The bootstrap distribution is approximated using only
+
+\[
+M
+\]
+
+simulated datasets.
+
+Therefore, the estimated p-value is also subject to simulation error.
+
+These are conceptually different:
+
+\[
+\boxed{
+n
+\text{ controls the original statistical experiment}
+}
+\]
+
+whereas
+
+\[
+\boxed{
+M
+\text{ controls the numerical accuracy of the Monte Carlo approximation}.
+}
+\]
+
+Increasing \(M\) does not create more information about the original 20
+cars. It only improves the numerical approximation to the bootstrap tail
+probability.
+
+\hypertarget{part-x-bootstrap-validation}{%
+\subsection{PART X --- Bootstrap
+validation}\label{part-x-bootstrap-validation}}
+
+\hypertarget{bootstrap-diagnostic-mean-of-the-simulated-means}{%
+\subsubsection{53. Bootstrap diagnostic: mean of the simulated
+means}\label{bootstrap-diagnostic-mean-of-the-simulated-means}}
+
+Under the fitted Poisson model,
+
+\[
+E[X^*]=\hat{\lambda}=2.55.
+\]
+
+Therefore,
+
+\[
+E[\bar X^*]=\hat{\lambda}=2.55.
+\]
+
+The empirical average of the bootstrap sample means should be close to
+\(2.55\).
+
+This is a diagnostic check that the simulation is behaving as expected.
+It is not a separate hypothesis test.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Fitted lambda ="}\NormalTok{, lambda\_hat, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Fitted lambda = 2.55
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Mean of bootstrap means ="}\NormalTok{, }\KeywordTok{mean}\NormalTok{(bootstrap\_means), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Mean of bootstrap means = 2.548897
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"Difference ="}\NormalTok{, }\KeywordTok{mean}\NormalTok{(bootstrap\_means) }\OperatorTok{{-}}\StringTok{ }\NormalTok{lambda\_hat, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Difference = -0.0011035
+\end{verbatim}
+
+\hypertarget{bootstrap-diagnostic-variance-of-the-simulated-observations}{%
+\subsubsection{54. Bootstrap diagnostic: variance of the simulated
+observations}\label{bootstrap-diagnostic-variance-of-the-simulated-observations}}
+
+Under the fitted Poisson model,
+
+\[
+\operatorname{Var}(X^*)=\hat{\lambda}=2.55.
+\]
+
+For the sample mean,
+
+\[
+\operatorname{Var}(\bar X^*)
+=
+\frac{\hat{\lambda}}{n}.
+\]
+
+Therefore, theoretically,
+
+\[
+\operatorname{Var}(\bar X^*)
+=
+\frac{2.55}{20}
+=
+0.1275.
+\]
+
+The empirical variance of the bootstrap sample means should be
+reasonably close to this value for a sufficiently large \(M\).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{theoretical\_var\_mean \textless{}{-}}\StringTok{ }\NormalTok{lambda\_hat }\OperatorTok{/}\StringTok{ }\NormalTok{n}
+\NormalTok{empirical\_var\_mean \textless{}{-}}\StringTok{ }\KeywordTok{var}\NormalTok{(bootstrap\_means)}
+
+\NormalTok{bootstrap\_mean\_check \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{theoretical\_variance =}\NormalTok{ theoretical\_var\_mean,}
+  \DataTypeTok{empirical\_variance =}\NormalTok{ empirical\_var\_mean,}
+  \DataTypeTok{difference =}\NormalTok{ empirical\_var\_mean }\OperatorTok{{-}}\StringTok{ }\NormalTok{theoretical\_var\_mean}
+\NormalTok{)}
+
+\KeywordTok{print}\NormalTok{(bootstrap\_mean\_check)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   theoretical_variance empirical_variance   difference
+## 1               0.1275          0.1284818 0.0009818421
+\end{verbatim}
+
+\hypertarget{check-poisson-observations}{%
+\subsubsection{55. Check Poisson
+observations}\label{check-poisson-observations}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Pool all simulated observations and inspect their empirical mean/variance}
+
+\NormalTok{bootstrap\_observations \textless{}{-}}\StringTok{ }\KeywordTok{as.vector}\NormalTok{(bootstrap\_matrix)}
+
+\NormalTok{pooled\_bootstrap\_check \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{theoretical\_mean =}\NormalTok{ lambda\_hat,}
+  \DataTypeTok{empirical\_mean =} \KeywordTok{mean}\NormalTok{(bootstrap\_observations),}
+  \DataTypeTok{theoretical\_variance =}\NormalTok{ lambda\_hat,}
+  \DataTypeTok{empirical\_variance =} \KeywordTok{var}\NormalTok{(bootstrap\_observations)}
+\NormalTok{)}
+
+\KeywordTok{print}\NormalTok{(pooled\_bootstrap\_check)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   theoretical_mean empirical_mean theoretical_variance empirical_variance
+## 1             2.55       2.548897                 2.55           2.546404
+\end{verbatim}
+
+\hypertarget{part-xi-monte-carlo-convergence}{%
+\subsection{Part XI --- Monte Carlo
+Convergence}\label{part-xi-monte-carlo-convergence}}
+
+\hypertarget{convergence-of-the-estimated-p-value}{%
+\subsubsection{56. Convergence of the estimated
+p-value}\label{convergence-of-the-estimated-p-value}}
+
+For a fixed sequence of bootstrap simulations, define
+
+\[
+\hat p_M
+=
+\frac1M
+\sum_{b=1}^{M}
+I(
+\hat{\phi}_b^*\geq\hat{\phi}_{obs}
+).
+\]
+
+As \(M\) increases, the Law of Large Numbers implies
+
+\[
+\hat p_M
+\overset{p}{\longrightarrow}
+p.
+\]
+
+We therefore expect the estimated p-value to become increasingly stable
+as the number of bootstrap replications increases.
+
+We will calculate the cumulative Monte Carlo p-value for increasing
+values of \(M\).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Cumulative exceedance indicator}
+\NormalTok{extreme\_indicator \textless{}{-}}\StringTok{ }\KeywordTok{as.integer}\NormalTok{(bootstrap\_phi }\OperatorTok{\textgreater{}=}\StringTok{ }\NormalTok{phi\_obs)}
+
+\CommentTok{\# Cumulative number of exceedances}
+\NormalTok{cumulative\_exceedances \textless{}{-}}\StringTok{ }\KeywordTok{cumsum}\NormalTok{(extreme\_indicator)}
+
+\CommentTok{\# Cumulative p{-}value}
+\NormalTok{cumulative\_p \textless{}{-}}\StringTok{ }\NormalTok{cumulative\_exceedances }\OperatorTok{/}\StringTok{ }\KeywordTok{seq\_len}\NormalTok{(M)}
+
+\CommentTok{\# Select useful checkpoints}
+\NormalTok{checkpoints \textless{}{-}}\StringTok{ }\KeywordTok{c}\NormalTok{(}
+  \DecValTok{100}\NormalTok{,}
+  \DecValTok{500}\NormalTok{,}
+  \DecValTok{1000}\NormalTok{,}
+  \DecValTok{2500}\NormalTok{,}
+  \DecValTok{5000}\NormalTok{,}
+  \DecValTok{10000}\NormalTok{,}
+  \DecValTok{25000}\NormalTok{,}
+  \DecValTok{50000}\NormalTok{,}
+  \DecValTok{75000}\NormalTok{,}
+  \DecValTok{100000}
+\NormalTok{)}
+
+\NormalTok{checkpoints \textless{}{-}}\StringTok{ }\NormalTok{checkpoints[checkpoints }\OperatorTok{\textless{}=}\StringTok{ }\NormalTok{M]}
+
+\NormalTok{convergence\_df \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{M =}\NormalTok{ checkpoints,}
+  \DataTypeTok{p\_hat =}\NormalTok{ cumulative\_p[checkpoints]}
+\NormalTok{)}
+
+\KeywordTok{print}\NormalTok{(convergence\_df)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##         M p_hat
+## 1     100     0
+## 2     500     0
+## 3    1000     0
+## 4    2500     0
+## 5    5000     0
+## 6   10000     0
+## 7   25000     0
+## 8   50000     0
+## 9   75000     0
+## 10 100000     0
+\end{verbatim}
+
+\hypertarget{interpretation-of-the-monte-carlo-convergence-experiment}{%
+\paragraph{Interpretation of the Monte Carlo convergence
+experiment}\label{interpretation-of-the-monte-carlo-convergence-experiment}}
+
+For every checkpoint considered,
+
+\[
+M\in
+\{100,500,1000,2500,5000,10000,25000,50000,75000,100000\},
+\]
+
+the number of bootstrap statistics at least as large as the observed
+statistic was zero.
+
+Consequently,
+
+\[
+\hat p_M=0
+\]
+
+at every checkpoint.
+
+This does \textbf{not} establish that the true upper-tail probability is
+exactly zero. Instead, it means that no exceedance was observed in any
+of the simulated replications up to \(M=100000\).
+
+The convergence experiment therefore demonstrates that the
+\textbf{observed Monte Carlo exceedance count is stable for the
+simulation sequence used here}. It does not demonstrate convergence of a
+non-zero numerical p-value.
+
+The finite Monte Carlo resolution is
+
+\[
+\frac{1}{M}.
+\]
+
+As \(M\) increases, this resolution becomes finer. However, increasing
+\(M\) does not change the original sample size
+
+\[
+n=20
+\]
+
+or the observed statistic
+
+\[
+\hat\phi_{\mathrm{obs}}.
+\]
+
+Thus, \(M\) controls the numerical accuracy of the Monte Carlo
+approximation, whereas \(n\) controls the statistical information
+contained in the original dataset.
+
+\hypertarget{convergence-plot}{%
+\subsubsection{57. Convergence plot}\label{convergence-plot}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{p\_convergence \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  convergence\_df,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ M, }\DataTypeTok{y =}\NormalTok{ p\_hat)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_line}\NormalTok{(}
+    \DataTypeTok{linewidth =} \DecValTok{1}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_blue}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_point}\NormalTok{(}
+    \DataTypeTok{size =} \FloatTok{2.5}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_blue}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_hline}\NormalTok{(}
+    \DataTypeTok{yintercept =}\NormalTok{ p\_value\_raw,}
+    \DataTypeTok{linetype =} \StringTok{"dashed"}\NormalTok{,}
+    \DataTypeTok{linewidth =} \FloatTok{0.9}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_red}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Monte Carlo Convergence of the Estimated p{-}value"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \StringTok{"The estimate stabilizes as the number of bootstrap replications increases"}\NormalTok{,}
+    \DataTypeTok{x =} \StringTok{"Number of bootstrap replications (M)"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Estimated Monte Carlo p{-}value"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(}
+\NormalTok{  p\_convergence}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-29-1.pdf}
+
+\hypertarget{monte-carlo-uncertainty-when-no-exceedances-are-observed}{%
+\subsubsection{58. Monte Carlo uncertainty when no exceedances are
+observed}\label{monte-carlo-uncertainty-when-no-exceedances-are-observed}}
+
+The usual plug-in Monte Carlo standard error is
+
+\[
+\widehat{SE}_{MC}
+=
+\sqrt{
+\frac{\hat p_M(1-\hat p_M)}{M}
+}.
+\]
+
+In this experiment,
+
+\[
+\hat p_M=0
+\]
+
+at every checkpoint. Consequently, the plug-in formula gives
+
+\[
+\widehat{SE}_{MC}=0.
+\]
+
+This numerical value should not be interpreted as meaning that there is
+literally no uncertainty in the underlying tail probability. It occurs
+because the estimator is at the boundary of its parameter space.
+
+When no exceedances are observed, it is more informative to report the
+Monte Carlo resolution
+
+\[
+\frac{1}{M}
+\]
+
+and, for the final \(M=100000\) simulation, a one-sided binomial
+confidence bound for the underlying tail probability.
+
+For \(B=0\), the one-sided 95\% Clopper--Pearson upper bound is
+
+\[
+1-(0.05)^{1/M}
+\approx2.996\times10^{-5}.
+\]
+
+Thus the finite simulation provides a much more informative uncertainty
+statement than the plug-in value \(0\) for the standard error.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{convergence\_df \textless{}{-}}\StringTok{ }\NormalTok{convergence\_df }\OperatorTok{\%\textgreater{}\%}
+\StringTok{  }\KeywordTok{mutate}\NormalTok{(}
+    \DataTypeTok{mcse =} \KeywordTok{sqrt}\NormalTok{(p\_hat }\OperatorTok{*}\StringTok{ }\NormalTok{(}\DecValTok{1} \OperatorTok{{-}}\StringTok{ }\NormalTok{p\_hat) }\OperatorTok{/}\StringTok{ }\NormalTok{M)}
+\NormalTok{  )}
+
+\KeywordTok{print}\NormalTok{(convergence\_df)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##         M p_hat mcse
+## 1     100     0    0
+## 2     500     0    0
+## 3    1000     0    0
+## 4    2500     0    0
+## 5    5000     0    0
+## 6   10000     0    0
+## 7   25000     0    0
+## 8   50000     0    0
+## 9   75000     0    0
+## 10 100000     0    0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Monte Carlo resolution as M increases}
+
+\NormalTok{convergence\_df \textless{}{-}}\StringTok{ }\NormalTok{convergence\_df }\OperatorTok{\%\textgreater{}\%}
+\StringTok{  }\KeywordTok{mutate}\NormalTok{(}
+    \DataTypeTok{resolution =} \DecValTok{1} \OperatorTok{/}\StringTok{ }\NormalTok{M}
+\NormalTok{  )}
+
+\NormalTok{p\_resolution \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  convergence\_df,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ M, }\DataTypeTok{y =}\NormalTok{ resolution)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_line}\NormalTok{(}
+    \DataTypeTok{linewidth =} \DecValTok{1}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_blue}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_point}\NormalTok{(}
+    \DataTypeTok{size =} \FloatTok{2.5}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_blue}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{scale\_y\_log10}\NormalTok{() }\OperatorTok{+}
+\StringTok{  }\KeywordTok{scale\_x\_log10}\NormalTok{() }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Monte Carlo Resolution as M Increases"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \StringTok{"The smallest positive empirical tail probability is 1/M"}\NormalTok{,}
+    \DataTypeTok{x =} \StringTok{"Number of bootstrap replications (M)"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Monte Carlo resolution: 1/M"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(}
+\NormalTok{  p\_resolution}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-31-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{p\_mcse \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  convergence\_df,}
+  \KeywordTok{aes}\NormalTok{(}\DataTypeTok{x =}\NormalTok{ M, }\DataTypeTok{y =}\NormalTok{ mcse)}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_line}\NormalTok{(}
+    \DataTypeTok{linewidth =} \DecValTok{1}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_orange}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_point}\NormalTok{(}
+    \DataTypeTok{size =} \FloatTok{2.5}\NormalTok{,}
+    \DataTypeTok{color =}\NormalTok{ cb\_orange}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Monte Carlo Standard Error versus M"}\NormalTok{,}
+    \DataTypeTok{x =} \StringTok{"Number of bootstrap replications (M)"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Estimated Monte Carlo standard error"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(}
+\NormalTok{  p\_mcse}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-32-1.pdf}
+
+\hypertarget{part-xii-sensitivity-to-random-seed}{%
+\subsection{Part XII --- Sensitivity to Random
+Seed}\label{part-xii-sensitivity-to-random-seed}}
+
+\hypertarget{sensitivity-to-random-seed}{%
+\subsubsection{59. Sensitivity to random
+seed}\label{sensitivity-to-random-seed}}
+
+A random seed determines which pseudorandom sequence is used.
+
+Changing the seed changes the particular simulated bootstrap samples.
+
+Therefore, the estimated p-value will not be mathematically identical
+for every seed when \(M\) is finite.
+
+However, if \(M\) is sufficiently large, the estimates should be close.
+
+This provides a practical demonstration of Monte Carlo stability.
+
+We will repeat the entire bootstrap using several different seeds while
+keeping:
+
+\[
+n=20,
+\]
+
+\[
+\hat{\lambda}=2.55,
+\]
+
+and
+
+\[
+M=100,000
+\]
+
+fixed.
+
+\hypertarget{seed-sensitivity-code}{%
+\subsubsection{60. Seed sensitivity code}\label{seed-sensitivity-code}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Seeds for sensitivity analysis}
+\NormalTok{seeds \textless{}{-}}\StringTok{ }\KeywordTok{c}\NormalTok{(}
+  \DecValTok{1}\NormalTok{,}
+  \DecValTok{42}\NormalTok{,}
+  \DecValTok{2024}\NormalTok{,}
+  \DecValTok{202650}\NormalTok{,}
+  \DecValTok{999999}
+\NormalTok{)}
+
+\NormalTok{seed\_sensitivity \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{seed =}\NormalTok{ seeds,}
+  \DataTypeTok{p\_value\_raw =} \OtherTok{NA\_real\_}\NormalTok{,}
+  \DataTypeTok{mcse =} \OtherTok{NA\_real\_}\NormalTok{,}
+  \DataTypeTok{exceedances =} \OtherTok{NA\_integer\_}
+\NormalTok{)}
+
+\ControlFlowTok{for}\NormalTok{ (j }\ControlFlowTok{in} \KeywordTok{seq\_along}\NormalTok{(seeds)) \{}
+  
+  \KeywordTok{set.seed}\NormalTok{(seeds[j])}
+
+  \CommentTok{\# Generate bootstrap samples}
+\NormalTok{  x\_star \textless{}{-}}\StringTok{ }\KeywordTok{matrix}\NormalTok{(}
+    \KeywordTok{rpois}\NormalTok{(M }\OperatorTok{*}\StringTok{ }\NormalTok{n, }\DataTypeTok{lambda =}\NormalTok{ lambda\_hat),}
+    \DataTypeTok{nrow =}\NormalTok{ M,}
+    \DataTypeTok{ncol =}\NormalTok{ n}
+\NormalTok{  )}
+  
+  \CommentTok{\# Bootstrap means}
+\NormalTok{  means\_star \textless{}{-}}\StringTok{ }\KeywordTok{rowMeans}\NormalTok{(x\_star)}
+  
+  \CommentTok{\# Bootstrap variances}
+\NormalTok{  variances\_star \textless{}{-}}\StringTok{ }\NormalTok{(}
+    \KeywordTok{rowSums}\NormalTok{(x\_star}\OperatorTok{\^{}}\DecValTok{2}\NormalTok{) }\OperatorTok{{-}}
+\StringTok{      }\NormalTok{n }\OperatorTok{*}\StringTok{ }\NormalTok{means\_star}\OperatorTok{\^{}}\DecValTok{2}
+\NormalTok{  ) }\OperatorTok{/}\StringTok{ }\NormalTok{(n }\OperatorTok{{-}}\StringTok{ }\DecValTok{1}\NormalTok{)}
+  
+  \CommentTok{\# Bootstrap dispersion ratios}
+\NormalTok{  phi\_star \textless{}{-}}\StringTok{ }\KeywordTok{ifelse}\NormalTok{(}
+\NormalTok{    means\_star }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{,}
+    \DecValTok{0}\NormalTok{,}
+\NormalTok{    variances\_star }\OperatorTok{/}\StringTok{ }\NormalTok{means\_star}
+\NormalTok{  )}
+  
+  \CommentTok{\# Count upper{-}tail exceedances}
+\NormalTok{  exceedances \textless{}{-}}\StringTok{ }\KeywordTok{sum}\NormalTok{(}
+\NormalTok{    phi\_star }\OperatorTok{\textgreater{}=}\StringTok{ }\NormalTok{phi\_obs}
+\NormalTok{  )}
+
+  \CommentTok{\# Monte Carlo p{-}value raw}
+\NormalTok{  p\_hat\_seed \textless{}{-}}\StringTok{ }\NormalTok{exceedances }\OperatorTok{/}\StringTok{ }\NormalTok{M}
+  
+\NormalTok{  seed\_sensitivity}\OperatorTok{$}\NormalTok{p\_value\_raw[j] \textless{}{-}}\StringTok{ }\NormalTok{p\_hat\_seed}
+\NormalTok{  seed\_sensitivity}\OperatorTok{$}\NormalTok{mcse[j] \textless{}{-}}
+\StringTok{    }\KeywordTok{sqrt}\NormalTok{(p\_hat\_seed }\OperatorTok{*}\StringTok{ }\NormalTok{(}\DecValTok{1} \OperatorTok{{-}}\StringTok{ }\NormalTok{p\_hat\_seed) }\OperatorTok{/}\StringTok{ }\NormalTok{M)}
+\NormalTok{  seed\_sensitivity}\OperatorTok{$}\NormalTok{exceedances[j] \textless{}{-}}
+\StringTok{    }\NormalTok{exceedances}
+\NormalTok{\}}
+
+\KeywordTok{print}\NormalTok{(seed\_sensitivity)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##     seed p_value_raw          mcse exceedances
+## 1      1     0.00000 0.00000000000           0
+## 2     42     0.00000 0.00000000000           0
+## 3   2024     0.00001 0.00000999995           1
+## 4 202650     0.00000 0.00000000000           0
+## 5 999999     0.00001 0.00000999995           1
+\end{verbatim}
+
+\hypertarget{seed-sensitivity-visualisation}{%
+\subsubsection{61. Seed sensitivity
+visualisation}\label{seed-sensitivity-visualisation}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{p\_seed \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  seed\_sensitivity,}
+  \KeywordTok{aes}\NormalTok{(}
+    \DataTypeTok{x =} \KeywordTok{factor}\NormalTok{(seed),}
+    \DataTypeTok{y =}\NormalTok{ exceedances}
+\NormalTok{  )}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_col}\NormalTok{(}
+    \DataTypeTok{fill =}\NormalTok{ cb\_blue,}
+    \DataTypeTok{alpha =} \FloatTok{0.85}\NormalTok{,}
+    \DataTypeTok{width =} \FloatTok{0.55}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_text}\NormalTok{(}
+    \KeywordTok{aes}\NormalTok{(}
+      \DataTypeTok{label =} \KeywordTok{paste0}\NormalTok{(}
+\NormalTok{        exceedances, }\StringTok{" / "}\NormalTok{, }\KeywordTok{format}\NormalTok{(M, }\DataTypeTok{big.mark =} \StringTok{","}\NormalTok{),}
+        \StringTok{"}\CharTok{\textbackslash{}n}\StringTok{(p = "}\NormalTok{, }\KeywordTok{format}\NormalTok{(p\_value\_raw, }\DataTypeTok{scientific =} \OtherTok{TRUE}\NormalTok{), }\StringTok{")"}
+\NormalTok{      )}
+\NormalTok{    ),}
+    \DataTypeTok{vjust =} \FloatTok{{-}0.35}\NormalTok{,}
+    \DataTypeTok{size =} \FloatTok{3.8}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{scale\_y\_continuous}\NormalTok{(}
+    \DataTypeTok{breaks =} \KeywordTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{),}
+    \DataTypeTok{limits =} \KeywordTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FloatTok{1.35}\NormalTok{)}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Sensitivity of the Monte Carlo Estimate to Random Seed"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \KeywordTok{paste0}\NormalTok{(}
+      \StringTok{"M = "}\NormalTok{, }\KeywordTok{format}\NormalTok{(M, }\DataTypeTok{big.mark =} \StringTok{","}\NormalTok{),}
+      \StringTok{"; estimates differ by at most one observed exceedance (1/M = 1e{-}5)"}
+\NormalTok{    ),}
+    \DataTypeTok{x =} \StringTok{"Random seed"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Number of exceedances (B)"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(p\_seed)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-34-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{seed\_p\_df \textless{}{-}}\StringTok{ }\NormalTok{seed\_sensitivity }\OperatorTok{\%\textgreater{}\%}
+\StringTok{  }\KeywordTok{mutate}\NormalTok{(}
+    \DataTypeTok{p\_scaled =}\NormalTok{ p\_value\_raw }\OperatorTok{*}\StringTok{ }\FloatTok{1e5}\NormalTok{,}
+    \DataTypeTok{p\_label =} \KeywordTok{ifelse}\NormalTok{(}
+\NormalTok{      p\_value\_raw }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{,}
+      \StringTok{"0"}\NormalTok{,}
+      \KeywordTok{format}\NormalTok{(p\_value\_raw, }\DataTypeTok{scientific =} \OtherTok{TRUE}\NormalTok{)}
+\NormalTok{    )}
+\NormalTok{  )}
+
+\NormalTok{p\_seed \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  seed\_p\_df,}
+  \KeywordTok{aes}\NormalTok{(}
+    \DataTypeTok{x =} \KeywordTok{factor}\NormalTok{(seed),}
+    \DataTypeTok{y =}\NormalTok{ p\_scaled}
+\NormalTok{  )}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_col}\NormalTok{(}
+    \DataTypeTok{data =} \KeywordTok{subset}\NormalTok{(seed\_p\_df, p\_scaled }\OperatorTok{\textgreater{}}\StringTok{ }\DecValTok{0}\NormalTok{),}
+    \DataTypeTok{fill =}\NormalTok{ cb\_blue,}
+    \DataTypeTok{alpha =} \FloatTok{0.85}\NormalTok{,}
+    \DataTypeTok{width =} \FloatTok{0.55}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_point}\NormalTok{(}
+    \DataTypeTok{color =}\NormalTok{ cb\_blue,}
+    \DataTypeTok{size =} \FloatTok{3.5}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_text}\NormalTok{(}
+    \KeywordTok{aes}\NormalTok{(}
+      \DataTypeTok{y =}\NormalTok{ p\_scaled }\OperatorTok{+}\StringTok{ }\FloatTok{0.08}\NormalTok{,}
+      \DataTypeTok{label =}\NormalTok{ p\_label}
+\NormalTok{    ),}
+    \DataTypeTok{size =} \FloatTok{3.8}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{scale\_y\_continuous}\NormalTok{(}
+    \DataTypeTok{limits =} \KeywordTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FloatTok{1.3}\NormalTok{),}
+    \DataTypeTok{breaks =} \KeywordTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FloatTok{0.5}\NormalTok{, }\FloatTok{1.0}\NormalTok{),}
+    \DataTypeTok{labels =} \KeywordTok{c}\NormalTok{(}\StringTok{"0"}\NormalTok{, }\StringTok{"0.5"}\NormalTok{, }\StringTok{"1.0"}\NormalTok{)}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Sensitivity of the Monte Carlo Estimate to Random Seed"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \KeywordTok{paste0}\NormalTok{(}
+      \StringTok{"M = "}\NormalTok{, }\KeywordTok{format}\NormalTok{(M, }\DataTypeTok{big.mark =} \StringTok{","}\NormalTok{),}
+      \StringTok{"; estimates differ by at most one observed exceedance"}
+\NormalTok{    ),}
+    \DataTypeTok{x =} \StringTok{"Random seed"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Raw Monte Carlo p{-}value (× 10⁻⁵)"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(p\_seed)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-35-1.pdf}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{seed\_mcse\_df \textless{}{-}}\StringTok{ }\NormalTok{seed\_sensitivity }\OperatorTok{\%\textgreater{}\%}
+\StringTok{  }\KeywordTok{mutate}\NormalTok{(}
+    \DataTypeTok{mcse\_scaled =}\NormalTok{ mcse }\OperatorTok{*}\StringTok{ }\FloatTok{1e5}\NormalTok{,}
+    \DataTypeTok{mcse\_label =} \KeywordTok{ifelse}\NormalTok{(}
+\NormalTok{      mcse }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{,}
+      \StringTok{"0"}\NormalTok{,}
+      \KeywordTok{format}\NormalTok{(mcse, }\DataTypeTok{digits =} \DecValTok{3}\NormalTok{, }\DataTypeTok{scientific =} \OtherTok{TRUE}\NormalTok{)}
+\NormalTok{    )}
+\NormalTok{  )}
+
+\NormalTok{p\_mcse \textless{}{-}}\StringTok{ }\KeywordTok{ggplot}\NormalTok{(}
+\NormalTok{  seed\_mcse\_df,}
+  \KeywordTok{aes}\NormalTok{(}
+    \DataTypeTok{x =} \KeywordTok{factor}\NormalTok{(seed),}
+    \DataTypeTok{y =}\NormalTok{ mcse\_scaled}
+\NormalTok{  )}
+\NormalTok{) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_col}\NormalTok{(}
+    \DataTypeTok{data =} \KeywordTok{subset}\NormalTok{(seed\_mcse\_df, mcse\_scaled }\OperatorTok{\textgreater{}}\StringTok{ }\DecValTok{0}\NormalTok{),}
+    \DataTypeTok{fill =}\NormalTok{ cb\_orange,}
+    \DataTypeTok{alpha =} \FloatTok{0.85}\NormalTok{,}
+    \DataTypeTok{width =} \FloatTok{0.5}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_point}\NormalTok{(}
+    \DataTypeTok{color =}\NormalTok{ cb\_orange,}
+    \DataTypeTok{size =} \FloatTok{3.5}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{geom\_text}\NormalTok{(}
+    \KeywordTok{aes}\NormalTok{(}
+      \DataTypeTok{y =}\NormalTok{ mcse\_scaled }\OperatorTok{+}\StringTok{ }\FloatTok{0.08}\NormalTok{,}
+      \DataTypeTok{label =}\NormalTok{ mcse\_label}
+\NormalTok{    ),}
+    \DataTypeTok{size =} \FloatTok{3.8}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{scale\_y\_continuous}\NormalTok{(}
+    \DataTypeTok{limits =} \KeywordTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FloatTok{1.3}\NormalTok{),}
+    \DataTypeTok{breaks =} \KeywordTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FloatTok{0.5}\NormalTok{, }\FloatTok{1.0}\NormalTok{),}
+    \DataTypeTok{labels =} \KeywordTok{c}\NormalTok{(}\StringTok{"0"}\NormalTok{, }\StringTok{"0.5"}\NormalTok{, }\StringTok{"1.0"}\NormalTok{)}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{labs}\NormalTok{(}
+    \DataTypeTok{title =} \StringTok{"Monte Carlo Standard Error (MCSE) Across Random Seeds"}\NormalTok{,}
+    \DataTypeTok{subtitle =} \KeywordTok{paste0}\NormalTok{(}
+      \StringTok{"M = "}\NormalTok{, }\KeywordTok{format}\NormalTok{(M, }\DataTypeTok{big.mark =} \StringTok{","}\NormalTok{),}
+      \StringTok{"; plug{-}in MCSE = sqrt(p\_hat * (1 {-} p\_hat) / M)"}
+\NormalTok{    ),}
+    \DataTypeTok{x =} \StringTok{"Random seed"}\NormalTok{,}
+    \DataTypeTok{y =} \StringTok{"Monte Carlo standard error (× 10⁻⁵)"}
+\NormalTok{  ) }\OperatorTok{+}
+\StringTok{  }\KeywordTok{theme\_minimal}\NormalTok{(}\DataTypeTok{base\_size =} \DecValTok{13}\NormalTok{)}
+
+\KeywordTok{show\_plot}\NormalTok{(p\_mcse)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Parametric_Bootstrap_files/figure-latex/unnamed-chunk-36-1.pdf}
+
+\hypertarget{interpretation-of-seed-sensitivity}{%
+\paragraph{Interpretation of seed
+sensitivity}\label{interpretation-of-seed-sensitivity}}
+
+The seed-sensitivity experiment produces either zero or one exceedance
+among \(100{,}000\) bootstrap replications.
+
+Consequently, the raw Monte Carlo estimate varies between
+
+\[
+0
+\]
+
+and
+
+\[
+10^{-5}.
+\]
+
+This variation is not evidence that the statistical conclusion is
+unstable. Rather, it illustrates the finite resolution of Monte Carlo
+estimation when the true tail probability is extremely small.
+
+All tested seeds produce a p-value far below
+
+\[
+\alpha=0.05.
+\]
+
+Therefore, the inferential decision is stable across the tested random
+seeds:
+
+\[
+\boxed{\text{Reject }H_0.}
+\]
+
+The important lesson is that increasing \(M\) improves the numerical
+resolution of the estimated tail probability, while the random seed
+determines which particular pseudorandom realization is obtained.
+
+\hypertarget{part-xiii-interpretation-of-the-monte-carlo-method}{%
+\subsection{Part XIII --- Interpretation of the Monte Carlo
+Method}\label{part-xiii-interpretation-of-the-monte-carlo-method}}
+
+\hypertarget{bootstrap-p-value-versus-exact-p-value}{%
+\subsubsection{62. Bootstrap p-value versus exact
+p-value}\label{bootstrap-p-value-versus-exact-p-value}}
+
+The ideal p-value is
+
+\[
+p
+=
+P_{H_0}
+(
+\hat{\phi}\geq\hat{\phi}_{obs}
+).
+\]
+
+An exact p-value would require the exact finite-sample distribution of
+
+\[
+\frac{S^2}{\bar X}
+\]
+
+under the null model.
+
+That distribution is difficult to derive analytically.
+
+The parametric bootstrap instead estimates the probability using
+simulated samples from
+
+\[
+\operatorname{Poisson}(\hat{\lambda}).
+\]
+
+Therefore there are two important sources of approximation:
+
+\hypertarget{parameter-estimation}{%
+\paragraph{1. Parameter estimation}\label{parameter-estimation}}
+
+The unknown \(\lambda\) is replaced by
+
+\[
+\hat{\lambda}=2.55.
+\]
+
+\hypertarget{monte-carlo-approximation}{%
+\paragraph{2. Monte Carlo
+approximation}\label{monte-carlo-approximation}}
+
+The probability is estimated from a finite number \(M\) of simulations.
+
+Thus the reported value is a \textbf{Monte Carlo parametric-bootstrap
+p-value}, not an exact analytical p-value.
+
+\hypertarget{part-xiv-alternative-dispersion-directions}{%
+\subsection{Part XIV --- Alternative Dispersion
+Directions}\label{part-xiv-alternative-dispersion-directions}}
+
+\hypertarget{what-if-the-data-were-underdispersed}{%
+\subsubsection{63. What if the data were
+underdispersed?}\label{what-if-the-data-were-underdispersed}}
+
+The current alternative is
+
+\[
+H_1:\sigma^2>\mu.
+\]
+
+Therefore, large values of
+
+\[
+\hat{\phi}
+=
+\frac{S^2}{\bar X}
+\]
+
+are evidence against \(H_0\).
+
+If instead
+
+\[
+\sigma^2<\mu,
+\]
+
+then
+
+\[
+\phi<1.
+\]
+
+The evidence would lie in the lower tail of the null distribution.
+
+The corresponding lower-tail probability would be
+
+\[
+P_{H_0}
+(
+\hat{\phi}\leq\hat{\phi}_{obs}
+).
+\]
+
+A two-sided test would need to define carefully what constitutes equally
+extreme departures from the null value \(1\), because the distribution
+of the ratio statistic is not generally symmetric around \(1\).
+
+Therefore, we should not automatically use
+
+\[
+2\times p_{one-sided}
+\]
+
+without establishing an appropriate two-sided test construction.
+
+\hypertarget{part-xv-limitations}{%
+\subsection{Part XV --- Limitations}\label{part-xv-limitations}}
+
+\hypertarget{limitations-of-the-test}{%
+\subsubsection{64. Limitations of the
+test}\label{limitations-of-the-test}}
+
+\hypertarget{mean-variance-equality-is-not-a-complete-characterization-of-poisson}{%
+\paragraph{1. Mean-variance equality is not a complete characterization
+of
+Poisson}\label{mean-variance-equality-is-not-a-complete-characterization-of-poisson}}
+
+The condition
+
+\[
+E[X]=\operatorname{Var}(X)
+\]
+
+is necessary for a Poisson model but is not, by itself, sufficient to
+prove that the entire distribution is Poisson.
+
+Therefore, this test primarily investigates the Poisson mean-variance
+relationship.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{the-test-focuses-on-dispersion}{%
+\paragraph{2. The test focuses on
+dispersion}\label{the-test-focuses-on-dispersion}}
+
+The statistic
+
+\[
+\frac{S^2}{\bar X}
+\]
+
+does not directly test every aspect of the distribution.
+
+Other discrepancies could occur in:
+
+\begin{itemize}
+\tightlist
+\item
+  skewness,
+\item
+  tail probabilities,
+\item
+  probability of zero,
+\item
+  higher moments,
+\item
+  or overall distributional shape.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{independence-assumption}{%
+\paragraph{3. Independence assumption}\label{independence-assumption}}
+
+The method assumes
+
+\[
+X_1,\ldots,X_n
+\]
+
+are independent.
+
+Dependence between cars could invalidate the bootstrap null
+distribution.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{homogeneous-poisson-rate}{%
+\paragraph{4. Homogeneous Poisson rate}\label{homogeneous-poisson-rate}}
+
+The model assumes one common parameter
+
+\[
+\lambda
+\]
+
+for all cars.
+
+If different cars have different underlying rates, heterogeneity can
+produce apparent overdispersion.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{small-original-sample-size}{%
+\paragraph{5. Small original sample
+size}\label{small-original-sample-size}}
+
+The original dataset contains only
+
+\[
+n=20
+\]
+
+cars.
+
+Therefore, the observed dispersion statistic can be highly variable.
+
+The bootstrap preserves this small sample size rather than replacing it
+with a larger one.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{estimated-null-parameter}{%
+\paragraph{6. Estimated null parameter}\label{estimated-null-parameter}}
+
+The bootstrap uses
+
+\[
+\hat{\lambda}=2.55
+\]
+
+instead of the unknown true \(\lambda\).
+
+Thus the procedure is a parametric bootstrap approximation rather than
+an exact finite-sample test.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{monte-carlo-error}{%
+\paragraph{7. Monte Carlo error}\label{monte-carlo-error}}
+
+The p-value is estimated using finite \(M\).
+
+Its Monte Carlo standard error is approximately
+
+\[
+\sqrt{
+\frac{\hat p(1-\hat p)}{M}
+}.
+\]
+
+Increasing \(M\) reduces this error at the rate
+
+\[
+M^{-1/2}.
+\]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# ============================================================}
+\CommentTok{\# FINAL DIAGNOSTIC REPORT}
+\CommentTok{\# ============================================================}
+
+\NormalTok{p\_upper\_}\DecValTok{95}\NormalTok{ \textless{}{-}}\StringTok{ }\ControlFlowTok{if}\NormalTok{ (B }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{) \{}
+  \DecValTok{1} \OperatorTok{{-}}\StringTok{ }\FloatTok{0.05}\OperatorTok{\^{}}\NormalTok{(}\DecValTok{1} \OperatorTok{/}\StringTok{ }\NormalTok{M)}
+\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
+  \OtherTok{NA\_real\_}
+\NormalTok{\}}
+
+\NormalTok{final\_report \textless{}{-}}\StringTok{ }\KeywordTok{data.frame}\NormalTok{(}
+  \DataTypeTok{sample\_size =}\NormalTok{ n,}
+  \DataTypeTok{sample\_mean =} \KeywordTok{mean}\NormalTok{(x),}
+  \DataTypeTok{sample\_variance =} \KeywordTok{var}\NormalTok{(x),}
+  \DataTypeTok{observed\_ratio =}\NormalTok{ phi\_obs,}
+  \DataTypeTok{fitted\_lambda =}\NormalTok{ lambda\_hat,}
+  \DataTypeTok{bootstrap\_M =}\NormalTok{ M,}
+  \DataTypeTok{bootstrap\_exceedances =}\NormalTok{ B,}
+  \DataTypeTok{monte\_carlo\_p\_value\_raw =}\NormalTok{ p\_value\_raw,}
+  \DataTypeTok{monte\_carlo\_resolution =} \DecValTok{1} \OperatorTok{/}\StringTok{ }\NormalTok{M,}
+  \DataTypeTok{monte\_carlo\_upper\_95 =}\NormalTok{ p\_upper\_}\DecValTok{95}\NormalTok{,}
+  \DataTypeTok{alpha =}\NormalTok{ alpha,}
+  \DataTypeTok{decision =}\NormalTok{ decision}
+\NormalTok{)}
+
+\KeywordTok{print}\NormalTok{(final\_report)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   sample_size sample_mean sample_variance observed_ratio fitted_lambda
+## 1          20        2.55        9.839474       3.858617          2.55
+##   bootstrap_M bootstrap_exceedances monte_carlo_p_value_raw
+## 1      100000                     0                       0
+##   monte_carlo_resolution monte_carlo_upper_95 alpha  decision
+## 1                0.00001        0.00002995687  0.05 Reject H0
+\end{verbatim}
+
+\hypertarget{part-xvii-final-statistical-interpretation}{%
+\subsection{Part XVII --- Final Statistical
+Interpretation}\label{part-xvii-final-statistical-interpretation}}
+
+\hypertarget{final-statistical-conclusion}{%
+\subsubsection{65. Final Statistical
+Conclusion}\label{final-statistical-conclusion}}
+
+The observed data consist of \(n=20\) paint-defect counts.
+
+The sample statistics are
+
+\[
+\bar{x}=2.55
+\]
+
+and
+
+\[
+s^2=9.839474.
+\]
+
+Therefore, the observed variance-to-mean dispersion ratio is
+
+\[
+\hat{\phi}_{\mathrm{obs}}
+=
+\frac{s^2}{\bar{x}}
+=
+\frac{9.839474}{2.55}
+\approx3.8586.
+\]
+
+Under the Poisson model,
+
+\[
+E[X]=\operatorname{Var}(X)=\lambda,
+\]
+
+so the population dispersion ratio is
+
+\[
+\phi=1.
+\]
+
+The null hypothesis is therefore
+
+\[
+H_0:\phi=1,
+\]
+
+with the overdispersion alternative
+
+\[
+H_1:\phi>1.
+\]
+
+The Poisson parameter was estimated by maximum likelihood:
+
+\[
+\hat{\lambda}_{MLE}
+=
+\bar{x}
+=
+2.55.
+\]
+
+We then generated
+
+\[
+M=100000
+\]
+
+independent bootstrap samples, each containing
+
+\[
+n=20
+\]
+
+observations from the fitted null model
+
+\[
+X_i^*\overset{iid}{\sim}\operatorname{Poisson}(2.55).
+\]
+
+For every bootstrap sample we calculated
+
+\[
+\hat{\phi}_b^*
+=
+\frac{S_b^{*2}}{\bar X_b^*}.
+\]
+
+None of the \(100000\) bootstrap dispersion statistics was at least as
+large as the observed statistic:
+
+\[
+B=0.
+\]
+
+Thus the raw Monte Carlo tail estimate is
+
+\[
+\hat p_{\mathrm{MC}}
+=
+\frac{B}{M}
+=
+0.
+\]
+
+This should not be interpreted as an exact p-value of zero. Rather, it
+means that no exceedances were observed in \(100000\) Monte Carlo
+replications. The simulation has empirical tail resolution
+
+\[
+\frac1M=10^{-5}.
+\]
+
+Therefore, the observed statistic is extremely far into the upper tail
+of the fitted Poisson bootstrap distribution.
+
+At the significance level
+
+\[
+\alpha=0.05,
+\]
+
+we reject the null hypothesis.
+
+\[
+\boxed{\text{Reject }H_0.}
+\]
+
+There is strong statistical evidence that the observed data exhibit
+overdispersion relative to the fitted Poisson mean-variance
+relationship.
+
+However, this conclusion should be interpreted carefully. Rejection of
+\(H_0\) does not prove that the data come from a particular alternative
+distribution, nor does it identify the cause of the overdispersion.
+Possible causes include heterogeneity between cars, dependence,
+clustering, or another data-generating mechanism.
+
+Furthermore, the present statistic specifically tests the mean-variance
+relationship. Equality of the population mean and variance alone is not
+sufficient to characterize the entire Poisson distribution.
+
+Therefore, the most precise conclusion is:
+
+\[
+\boxed{
+\text{The observed dispersion is highly inconsistent with the fitted Poisson
+mean-variance relationship.}
+}
+\]
+
+under the assumptions of the statistical model and the
+parametric-bootstrap procedure.
+
+\hypertarget{important-interpretation}{%
+\paragraph{Important interpretation}\label{important-interpretation}}
+
+If \(H_0\) is rejected, the appropriate conclusion is:
+
+\begin{quote}
+There is statistically significant evidence that the observed
+mean-variance relationship is more dispersed than expected under the
+fitted Poisson model.
+\end{quote}
+
+We should \textbf{not} say:
+
+\begin{quote}
+The probability that the Poisson model is true is zero.
+\end{quote}
+
+Nor should we say:
+
+\begin{quote}
+The data are definitely not Poisson.
+\end{quote}
+
+The test specifically provides evidence against the Poisson
+mean-variance relationship under the assumptions of the model and
+bootstrap procedure.
+
+The test also does not identify the cause of overdispersion.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{============================================}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## ============================================
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"FINAL STATISTICAL CONCLUSION}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## FINAL STATISTICAL CONCLUSION
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}\StringTok{"============================================}\CharTok{\textbackslash{}n\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## ============================================
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Observed sample mean:          "}\NormalTok{,}
+  \KeywordTok{round}\NormalTok{(}\KeywordTok{mean}\NormalTok{(x), }\DecValTok{6}\NormalTok{), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Observed sample mean:           2.55
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Observed sample variance:      "}\NormalTok{,}
+  \KeywordTok{round}\NormalTok{(}\KeywordTok{var}\NormalTok{(x), }\DecValTok{6}\NormalTok{), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Observed sample variance:       9.839474
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Observed dispersion ratio:     "}\NormalTok{,}
+  \KeywordTok{round}\NormalTok{(phi\_obs, }\DecValTok{6}\NormalTok{), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Observed dispersion ratio:      3.858617
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Fitted Poisson lambda:         "}\NormalTok{,}
+  \KeywordTok{round}\NormalTok{(lambda\_hat, }\DecValTok{6}\NormalTok{), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Fitted Poisson lambda:          2.55
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Bootstrap replications M:      "}\NormalTok{,}
+\NormalTok{  M, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Bootstrap replications M:       100000
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Bootstrap exceedances:         "}\NormalTok{,}
+\NormalTok{  B, }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Bootstrap exceedances:          0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Raw Monte Carlo p{-}value:       "}\NormalTok{,}
+  \KeywordTok{signif}\NormalTok{(p\_value\_raw, }\DecValTok{6}\NormalTok{), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Raw Monte Carlo p-value:        0
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Monte Carlo resolution 1/M:    "}\NormalTok{,}
+  \KeywordTok{signif}\NormalTok{(}\DecValTok{1} \OperatorTok{/}\StringTok{ }\NormalTok{M, }\DecValTok{6}\NormalTok{), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Monte Carlo resolution 1/M:     0.00001
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{if}\NormalTok{ (B }\OperatorTok{==}\StringTok{ }\DecValTok{0}\NormalTok{) \{}
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"One{-}sided 95\% upper bound:     "}\NormalTok{,}
+    \KeywordTok{signif}\NormalTok{(p\_upper\_}\DecValTok{95}\NormalTok{, }\DecValTok{6}\NormalTok{), }\StringTok{"}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## One-sided 95% upper bound:      0.0000299569
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{cat}\NormalTok{(}
+  \StringTok{"Significance level alpha:      "}\NormalTok{,}
+\NormalTok{  alpha, }\StringTok{"}\CharTok{\textbackslash{}n\textbackslash{}n}\StringTok{"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Significance level alpha:       0.05
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{if}\NormalTok{ (p\_value\_raw }\OperatorTok{\textless{}}\StringTok{ }\NormalTok{alpha) \{}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"DECISION: Reject H0.}\CharTok{\textbackslash{}n\textbackslash{}n}\StringTok{"}\NormalTok{,}
+    \StringTok{"There is statistically significant evidence of overdispersion}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{,}
+    \StringTok{"relative to the fitted Poisson null model.}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
+
+  \KeywordTok{cat}\NormalTok{(}
+    \StringTok{"DECISION: Fail to reject H0.}\CharTok{\textbackslash{}n\textbackslash{}n}\StringTok{"}\NormalTok{,}
+    \StringTok{"There is insufficient statistical evidence of overdispersion}\CharTok{\textbackslash{}n}\StringTok{"}\NormalTok{,}
+    \StringTok{"relative to the fitted Poisson null model.}\CharTok{\textbackslash{}n}\StringTok{"}
+\NormalTok{  )}
+
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## DECISION: Reject H0.
+## 
+##  There is statistically significant evidence of overdispersion
+##  relative to the fitted Poisson null model.
+\end{verbatim}
+
+\end{document}

@@ -1,0 +1,4083 @@
+---
+title: Parametric Bootstrap for Goodness of Fit
+output: html_document
+---
+
+## PART 0 — Notebook setup
+
+### Parametric Bootstrap for Goodness of Fit
+
+#### Project ID: 202650
+
+##### Statistical question
+
+We observe the number of paint defects in a sample of 20 cars and wish to
+investigate whether a Poisson model is adequate with respect to its
+mean-variance relationship.
+
+The observed data are:
+
+$$
+\{0,10,1,1,1,2,1,4,11,0,5,2,5,2,0,2,0,1,3,0\}.
+$$
+
+For a Poisson random variable $X \sim \operatorname{Poisson}(\lambda)$,
+
+$$
+E[X]=\lambda
+$$
+
+and
+
+$$
+\operatorname{Var}(X)=\lambda.
+$$
+
+Therefore, under the Poisson model,
+
+$$
+E[X]=\operatorname{Var}(X).
+$$
+
+The observed data have sample mean
+
+$$
+\bar{x}=2.55
+$$
+
+and sample variance
+
+$$
+s^2=9.84.
+$$
+
+The observed variance-to-mean ratio is therefore approximately
+
+$$
+\hat{\phi}
+=
+\frac{s^2}{\bar{x}}
+\approx
+3.86.
+$$
+
+The purpose of this project is to determine whether a ratio this large
+would be unusual if the data actually came from a Poisson distribution.
+
+We will use a **parametric bootstrap** to approximate the null distribution
+of this statistic and then calculate a Monte Carlo p-value.
+
+### Reproducibility and computational philosophy
+
+This notebook separates three different concepts:
+
+1. **The statistical model**
+
+   $$
+   X_i\overset{iid}{\sim}\operatorname{Poisson}(\lambda).
+   $$
+
+2. **The observed statistic**
+
+   $$
+   \hat{\phi}_{obs}
+   =
+   \frac{S^2}{\bar X}.
+   $$
+
+3. **The simulated null distribution**
+
+   $$
+   \hat{\phi}_1^*,\ldots,\hat{\phi}_M^*.
+   $$
+
+The bootstrap does not resample the observed data directly.
+
+Instead, because this is a **parametric** bootstrap, new observations are
+generated from the fitted null model
+
+$$
+X_i^*\sim\operatorname{Poisson}(\hat{\lambda}),
+$$
+
+where
+
+$$
+\hat{\lambda}=\bar{x}=2.55.
+$$
+
+A fixed random seed will be used so that the simulation is reproducible.
+
+```{r}
+# Reproducibility
+set.seed(202650)
+
+# Packages used in the notebook
+required_packages <- c(
+  "ggplot2",
+  "plotly",
+  "dplyr",
+  "tidyr"
+)
+
+# Install only packages that are not already installed
+for (pkg in required_packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg)
+  }
+}
+
+# Load packages
+library(ggplot2)
+library(plotly)
+library(dplyr)
+library(tidyr)
+library(htmltools)
+library(htmlwidgets)
+
+# Helper to bundle plotly.js inline with each widget for Jupyter HTML export
+render_plotly <- function(p) {
+  htmltools::browsable(
+    htmlwidgets::prependContent(
+      p,
+      htmltools::tags$script(src = "https://plot.ly")
+    )
+  )
+}
+
+# Set to TRUE for interactive HTML export, FALSE for static PDF export
+use_interactive <- TRUE
+
+show_plot <- function(p, tooltip = c("x", "y")) {
+  if (use_interactive) {
+    render_plotly(ggplotly(p, tooltip = tooltip))
+  } else {
+    print(p)
+  }
+}
+
+# General display settings
+options(scipen = 999)
+
+cat("R version:", R.version.string, "\n")
+cat("Random seed: 202650\n")
+```
+
+## Part I — Mathematical Background
+
+### 1. Count data
+
+The observations in this problem are counts:
+
+$$
+X_i\in\{0,1,2,\ldots\}.
+$$
+
+A count variable cannot take negative values and is naturally described
+using discrete probability distributions.
+
+Examples include:
+
+- number of defects,
+- number of accidents,
+- number of disease cases,
+- number of arrivals,
+- number of events occurring in a fixed interval.
+
+The Poisson distribution is one of the fundamental probability models for
+count data.
+
+In this problem, $X_i$ represents the number of paint defects observed
+for car $i$.
+
+### 2. Poisson distribution
+
+We begin with the model
+
+$$
+X\sim\operatorname{Poisson}(\lambda),
+$$
+
+where
+
+$$
+\lambda>0.
+$$
+
+The probability mass function is
+
+$$
+\boxed{
+P(X=x)
+=
+\frac{e^{-\lambda}\lambda^x}{x!}
+},
+\qquad
+x=0,1,2,\ldots
+$$
+
+The parameter $\lambda$ controls both the location and dispersion of
+the Poisson distribution.
+
+A valid Poisson probability distribution must satisfy
+
+$$
+P(X=x)\geq0
+$$
+
+and
+
+$$
+\sum_{x=0}^{\infty}P(X=x)=1.
+$$
+
+Indeed,
+
+$$
+\sum_{x=0}^{\infty}
+\frac{e^{-\lambda}\lambda^x}{x!}
+=
+e^{-\lambda}
+\sum_{x=0}^{\infty}
+\frac{\lambda^x}{x!}.
+$$
+
+Using the exponential power series
+
+$$
+e^\lambda
+=
+\sum_{x=0}^{\infty}
+\frac{\lambda^x}{x!},
+$$
+
+we obtain
+
+$$
+e^{-\lambda}e^\lambda=1.
+$$
+
+Thus the PMF is properly normalized.
+
+### 3. Derivation of the Poisson mean
+
+For a discrete random variable,
+
+$$
+E[X]
+=
+\sum_{x=0}^{\infty}xP(X=x).
+$$
+
+For the Poisson distribution,
+
+$$
+E[X]
+=
+\sum_{x=0}^{\infty}
+x
+\frac{e^{-\lambda}\lambda^x}{x!}.
+$$
+
+The $x=0$ term is zero, so
+
+$$
+E[X]
+=
+e^{-\lambda}
+\sum_{x=1}^{\infty}
+x\frac{\lambda^x}{x!}.
+$$
+
+Using
+
+$$
+x!=x(x-1)!,
+$$
+
+we have
+
+$$
+\frac{x}{x!}
+=
+\frac{1}{(x-1)!}.
+$$
+
+Therefore,
+
+$$
+E[X]
+=
+e^{-\lambda}
+\sum_{x=1}^{\infty}
+\frac{\lambda^x}{(x-1)!}.
+$$
+
+Factor out $\lambda$:
+
+$$
+E[X]
+=
+\lambda e^{-\lambda}
+\sum_{x=1}^{\infty}
+\frac{\lambda^{x-1}}{(x-1)!}.
+$$
+
+Let
+
+$$
+k=x-1.
+$$
+
+Then
+
+$$
+E[X]
+=
+\lambda e^{-\lambda}
+\sum_{k=0}^{\infty}
+\frac{\lambda^k}{k!}.
+$$
+
+The sum is $e^\lambda$, hence
+
+$$
+E[X]
+=
+\lambda e^{-\lambda}e^\lambda.
+$$
+
+Therefore,
+
+$$
+\boxed{E[X]=\lambda}.
+$$
+
+### 4. Derivation of the Poisson variance
+
+We use
+
+$$
+\operatorname{Var}(X)
+=
+E[X^2]-[E(X)]^2.
+$$
+
+It is convenient to first calculate
+
+$$
+E[X(X-1)].
+$$
+
+Starting from the Poisson PMF,
+
+$$
+E[X(X-1)]
+=
+\sum_{x=0}^{\infty}
+x(x-1)
+\frac{e^{-\lambda}\lambda^x}{x!}.
+$$
+
+Only $x\geq2$ contributes:
+
+$$
+=
+e^{-\lambda}
+\sum_{x=2}^{\infty}
+\frac{x(x-1)\lambda^x}{x!}.
+$$
+
+Since
+
+$$
+x!=x(x-1)(x-2)!,
+$$
+
+we obtain
+
+$$
+E[X(X-1)]
+=
+e^{-\lambda}
+\sum_{x=2}^{\infty}
+\frac{\lambda^x}{(x-2)!}.
+$$
+
+Factor out $\lambda^2$:
+
+$$
+=
+\lambda^2e^{-\lambda}
+\sum_{x=2}^{\infty}
+\frac{\lambda^{x-2}}{(x-2)!}.
+$$
+
+Let
+
+$$
+k=x-2.
+$$
+
+Then
+
+$$
+=
+\lambda^2e^{-\lambda}
+\sum_{k=0}^{\infty}
+\frac{\lambda^k}{k!}.
+$$
+
+Therefore,
+
+$$
+E[X(X-1)]
+=
+\lambda^2.
+$$
+
+Now use
+
+$$
+X^2=X(X-1)+X.
+$$
+
+Hence,
+
+$$
+E[X^2]
+=
+E[X(X-1)]+E[X].
+$$
+
+Therefore,
+
+$$
+E[X^2]
+=
+\lambda^2+\lambda.
+$$
+
+Finally,
+
+$$
+\operatorname{Var}(X)
+=
+E[X^2]-[E(X)]^2
+$$
+
+becomes
+
+$$
+=
+(\lambda^2+\lambda)-\lambda^2.
+$$
+
+Thus,
+
+$$
+\boxed{\operatorname{Var}(X)=\lambda}.
+$$
+
+Therefore, the Poisson model has the defining equidispersion property
+
+$$
+\boxed{
+E[X]=\operatorname{Var}(X)=\lambda.
+}
+$$
+
+### 5. IID sampling assumption
+
+We assume
+
+$$
+X_1,\ldots,X_n
+\overset{iid}{\sim}
+\operatorname{Poisson}(\lambda).
+$$
+
+The notation **iid** means:
+
+#### Independent
+
+For any collection of observations,
+
+$$
+P(X_1=x_1,\ldots,X_n=x_n)
+=
+\prod_{i=1}^{n}P(X_i=x_i).
+$$
+
+#### Identically distributed
+
+Every observation has the same probability distribution:
+
+$$
+X_i\sim\operatorname{Poisson}(\lambda)
+$$
+
+for every $$i$$.
+
+Thus,
+
+$$
+E[X_i]=\lambda
+$$
+
+and
+
+$$
+\operatorname{Var}(X_i)=\lambda.
+$$
+
+The iid assumption is important because the theoretical sampling distribution
+used by the bootstrap is based on independently generated observations
+from the same fitted Poisson distribution.
+
+### 6. Sample mean
+
+Given observations
+
+$$
+X_1,\ldots,X_n,
+$$
+
+the sample mean is
+
+$$
+\boxed{
+\bar X
+=
+\frac{1}{n}\sum_{i=1}^{n}X_i
+}.
+$$
+
+Its expectation is
+
+$$
+E[\bar X]
+=
+E\left[
+\frac1n\sum_{i=1}^{n}X_i
+\right].
+$$
+
+By linearity of expectation,
+
+$$
+=
+\frac1n\sum_{i=1}^{n}E[X_i].
+$$
+
+Since $E[X_i]=\mu$,
+
+$$
+=
+\frac1n(n\mu)
+=
+\mu.
+$$
+
+Therefore,
+
+$$
+\boxed{E[\bar X]=\mu}.
+$$
+
+Under the Poisson model,
+
+$$
+\mu=\lambda.
+$$
+
+Thus,
+
+$$
+\boxed{E[\bar X]=\lambda}.
+$$
+
+### 7. Sample variance
+
+The sample variance is defined as
+
+$$
+\boxed{
+S^2
+=
+\frac{1}{n-1}
+\sum_{i=1}^{n}(X_i-\bar X)^2
+}.
+$$
+
+The denominator is $n-1$, rather than $n$, because
+
+$$
+E\left[
+\sum_{i=1}^{n}(X_i-\bar X)^2
+\right]
+=
+(n-1)\sigma^2.
+$$
+
+To prove this, use the identity
+
+$$
+\sum_{i=1}^{n}(X_i-\bar X)^2
+=
+\sum_{i=1}^{n}X_i^2-n\bar X^2.
+$$
+
+Since
+
+$$
+E[X^2]=\sigma^2+\mu^2
+$$
+
+and
+
+$$
+\operatorname{Var}(\bar X)=\frac{\sigma^2}{n},
+$$
+
+we have
+
+$$
+E[\bar X^2]
+=
+\frac{\sigma^2}{n}+\mu^2.
+$$
+
+Therefore,
+
+$$
+\begin{aligned}
+E\left[
+\sum(X_i-\bar X)^2
+\right]
+&=
+n(\sigma^2+\mu^2)
+-
+n\left(
+\frac{\sigma^2}{n}+\mu^2
+\right)\\
+&=
+n\sigma^2-\sigma^2\\
+&=
+(n-1)\sigma^2.
+\end{aligned}
+$$
+
+Consequently,
+
+$$
+E[S^2]
+=
+\frac{1}{n-1}(n-1)\sigma^2
+=
+\sigma^2.
+$$
+
+Thus $S^2$ is an unbiased estimator of the population variance.
+
+### 8. Overdispersion
+
+For a Poisson population,
+
+$$
+\operatorname{Var}(X)=E[X].
+$$
+
+Therefore, define the population dispersion ratio
+
+$$
+\boxed{
+\phi
+=
+\frac{\sigma^2}{\mu}.
+}
+$$
+
+Under the Poisson model,
+
+$$
+\phi=1.
+$$
+
+#### Overdispersion
+
+If
+
+$$
+\sigma^2>\mu,
+$$
+
+then
+
+$$
+\phi>1.
+$$
+
+This is called **overdispersion**.
+
+#### Underdispersion
+
+If
+
+$$
+\sigma^2<\mu,
+$$
+
+then
+
+$$
+\phi<1.
+$$
+
+This is called **underdispersion**.
+
+The observed sample analogue is
+
+$$
+\boxed{
+\hat{\phi}
+=
+\frac{S^2}{\bar X}.
+}
+$$
+
+We use this statistic because it directly measures the discrepancy between
+sample variance and sample mean.
+
+### 9. Observed data
+
+```{r}
+# Observed number of paint defects for the 20 cars
+x <- c(
+  0, 10, 1, 1, 1,
+  2, 1, 4, 11, 0,
+  5, 2, 5, 2, 0,
+  2, 0, 1, 3, 0
+)
+
+n <- length(x)
+
+cat("Sample size n =", n, "\n")
+cat("Observations:\n")
+print(x)
+```
+
+### 10. Validate the data
+
+#### Data validation
+
+Before performing inference, we verify basic properties of the dataset.
+
+The observations should:
+
+1. contain exactly $n=20$ observations;
+2. be numerical;
+3. contain no missing values;
+4. be non-negative integers because they represent counts.
+
+These checks are not hypothesis tests. They are data-quality diagnostics.
+
+```{r}
+# Basic data validation
+data_validation <- data.frame(
+  sample_size = length(x),
+  missing_values = sum(is.na(x)),
+  negative_values = sum(x < 0),
+  non_integer_values = sum(x != floor(x))
+)
+
+print(data_validation)
+
+stopifnot(length(x) == 20)
+stopifnot(!anyNA(x))
+stopifnot(all(x >= 0))
+stopifnot(all(x == floor(x)))
+
+cat("\nAll basic data validation checks passed.\n")
+```
+
+## Part II — Statistical Formulation
+
+### 11. Null hypothesis
+
+For a Poisson random variable,
+
+$$
+E[X]=\operatorname{Var}(X)=\lambda.
+$$
+
+Therefore, the null hypothesis is
+
+$$
+\boxed{
+H_0:\mu=\sigma^2
+}
+$$
+
+which corresponds to the mean-variance relationship required by the
+Poisson model.
+
+Equivalently,
+
+$$
+\boxed{
+H_0:\phi=1
+}
+$$
+
+where
+
+$$
+\phi=\frac{\sigma^2}{\mu}.
+$$
+
+The fitted Poisson model under $H_0$ will later be used as the model
+from which bootstrap samples are generated.
+
+#### Important distinction about the null hypothesis
+
+The Poisson model implies
+
+$$
+E[X]=\operatorname{Var}(X)=\lambda.
+$$
+
+Therefore, the Poisson model necessarily satisfies
+
+$$
+\mu=\sigma^2.
+$$
+
+However, the converse is not generally true:
+
+$$
+\mu=\sigma^2
+$$
+
+does **not uniquely characterize the Poisson distribution**.
+
+Consequently, the present test should be described precisely as a test of the **Poisson mean-variance relationship**, with particular focus on detecting overdispersion.
+
+Thus, rejection of
+
+$$
+H_0:\mu=\sigma^2
+$$
+
+provides evidence against the Poisson equidispersion condition, but does not by itself identify which other probability model generated the data.
+
+This distinction is important because a complete goodness-of-fit test for a Poisson distribution would also consider other features of the distribution, such as tail probabilities, zero counts, skewness, and the overall probability mass function.
+
+### 12. Alternative hypothesis
+
+The project is specifically concerned with **overdispersion**.
+
+Therefore,
+
+$$
+\boxed{
+H_1:\sigma^2>\mu
+}
+$$
+
+or equivalently,
+
+$$
+\boxed{
+H_1:\phi>1.
+}
+$$
+
+This is a one-sided alternative.
+
+We are not initially testing whether the variance is merely different
+from the mean in either direction.
+
+We specifically want to determine whether the variance is unusually
+large relative to the mean.
+
+### 13. Test statistic
+
+We use
+
+$$
+\boxed{
+\hat{\phi}
+=
+\frac{S^2}{\bar X}.
+}
+$$
+
+Under the null hypothesis,
+
+$$
+\phi=\frac{\sigma^2}{\mu}=1.
+$$
+
+Therefore:
+
+- values near $1$ are compatible with Poisson equidispersion;
+- values substantially greater than $1$ indicate overdispersion;
+- values substantially below $1$ indicate underdispersion.
+
+The observed statistic is
+
+$$
+\hat{\phi}_{obs}
+=
+\frac{s^2}{\bar{x}}.
+$$
+
+### 14. Why is the test one-sided?
+
+The research question is specifically whether
+
+$$
+\sigma^2>\mu.
+$$
+
+Therefore, evidence against $H_0$ occurs for large values of
+
+$$
+\hat{\phi}.
+$$
+
+Thus the p-value is an upper-tail probability:
+
+$$
+\boxed{
+p
+=
+P_{H_0}
+\left(
+\hat{\phi}\geq\hat{\phi}_{obs}
+\right).
+}
+$$
+
+A small value of this probability means that obtaining a variance-to-mean
+ratio at least as large as the observed one would be unusual if the
+Poisson model were correct.
+
+If we instead wanted to investigate underdispersion, the relevant tail
+would be the lower tail:
+
+$$
+P_{H_0}
+(\hat{\phi}\leq\hat{\phi}_{obs}).
+$$
+
+### 15. Calculate descriptive statistics
+
+```{r}
+# Descriptive statistics
+x_mean <- mean(x)
+x_variance <- var(x)
+x_sd <- sd(x)
+
+descriptive_statistics <- data.frame(
+  n = n,
+  mean = x_mean,
+  variance = x_variance,
+  standard_deviation = x_sd
+)
+
+print(descriptive_statistics)
+```
+
+### 16. Observed ratio
+
+```{r}
+# Observed dispersion ratio
+phi_obs <- x_variance / x_mean
+
+cat("Sample mean =", x_mean, "\n")
+cat("Sample variance =", x_variance, "\n")
+cat("Observed dispersion ratio =", phi_obs, "\n")
+```
+
+### 17. Why is the observed ratio approximately $3.86$?
+
+For the observed data,
+
+$$
+\bar{x}=2.55
+$$
+
+and
+
+$$
+s^2=9.84
+$$
+
+(up to rounding).
+
+Therefore,
+
+$$
+\hat{\phi}_{obs}
+=
+\frac{9.84}{2.55}.
+$$
+
+Hence,
+
+$$
+\boxed{
+\hat{\phi}_{obs}\approx3.86.
+}
+$$
+
+Under a Poisson model we would expect the corresponding population
+quantity to be
+
+$$
+\phi=1.
+$$
+
+The observed value $3.86$ is therefore considerably larger than the
+Poisson benchmark.
+
+However, this alone does **not** establish statistical significance.
+
+The sample statistic is random.
+
+The key question is:
+
+> How often would a statistic this large arise from samples of size
+> $n=20$ generated under the fitted Poisson model?
+
+The parametric bootstrap answers this question.
+
+## Part III — Estimation
+
+### 18. Poisson likelihood
+
+Assume
+
+$$
+X_1,\ldots,X_n
+\overset{iid}{\sim}
+\operatorname{Poisson}(\lambda).
+$$
+
+For one observation,
+
+$$
+P(X_i=x_i\mid\lambda)
+=
+\frac{e^{-\lambda}\lambda^{x_i}}{x_i!}.
+$$
+
+Because the observations are independent, the joint likelihood is
+
+$$
+L(\lambda)
+=
+\prod_{i=1}^{n}
+\frac{e^{-\lambda}\lambda^{x_i}}{x_i!}.
+$$
+
+Therefore,
+
+$$
+L(\lambda)
+=
+e^{-n\lambda}
+\lambda^{\sum x_i}
+\frac{1}{\prod x_i!}.
+$$
+
+Thus,
+
+$$
+\boxed{
+L(\lambda)
+=
+\frac{
+e^{-n\lambda}\lambda^{\sum x_i}
+}{
+\prod_{i=1}^{n}x_i!
+}.
+}
+$$
+
+### 19. Log-likelihood
+
+The logarithm is a strictly increasing function, so maximizing
+
+$$
+L(\lambda)
+$$
+
+is equivalent to maximizing
+
+$$
+\ell(\lambda)=\log L(\lambda).
+$$
+
+Therefore,
+
+$$
+\ell(\lambda)
+=
+-n\lambda
++
+\left(\sum_{i=1}^{n}x_i\right)\log\lambda
+-
+\sum_{i=1}^{n}\log(x_i!).
+$$
+
+Hence,
+
+$$
+\boxed{
+\ell(\lambda)
+=
+-n\lambda
++
+\left(\sum x_i\right)\log\lambda
+-
+\sum\log(x_i!).
+}
+$$
+
+The log transformation is computationally useful because products become
+sums and powers become multiplications.
+
+### 20. Maximum likelihood estimation
+
+Differentiate the log-likelihood:
+
+$$
+\frac{d\ell}{d\lambda}
+=
+-n+\frac{\sum x_i}{\lambda}.
+$$
+
+For a stationary point,
+
+$$
+\frac{d\ell}{d\lambda}=0.
+$$
+
+Therefore,
+
+$$
+-n+\frac{\sum x_i}{\lambda}=0.
+$$
+
+Rearranging,
+
+$$
+\frac{\sum x_i}{\lambda}=n.
+$$
+
+Hence,
+
+$$
+\lambda
+=
+\frac{\sum x_i}{n}.
+$$
+
+Since
+
+$$
+\bar{x}
+=
+\frac{\sum x_i}{n},
+$$
+
+we obtain
+
+$$
+\boxed{
+\hat{\lambda}_{MLE}=\bar{x}.
+}
+$$
+
+For this dataset,
+
+$$
+\boxed{
+\hat{\lambda}=2.55.
+}
+$$
+
+#### Verification of a maximum
+
+The second derivative is
+
+$$
+\frac{d^2\ell}{d\lambda^2}
+=
+-\frac{\sum x_i}{\lambda^2}.
+$$
+
+For $\lambda>0$ and $\sum x_i>0$,
+
+$$
+\frac{d^2\ell}{d\lambda^2}<0.
+$$
+
+Therefore the log-likelihood is strictly concave, and the stationary
+point is the unique global maximum.
+
+```{r}
+# Maximum likelihood estimate of lambda
+lambda_hat <- mean(x)
+
+cat("MLE of lambda =", lambda_hat, "\n")
+
+stopifnot(all.equal(lambda_hat, x_mean))
+```
+
+### 21. Likelihood verification
+
+```{r}
+# Numerical log-likelihood function
+poisson_loglik <- function(lambda, data) {
+  if (lambda <= 0) {
+    return(-Inf)
+  }
+  
+  sum(dpois(data, lambda = lambda, log = TRUE))
+}
+
+# Evaluate the log-likelihood around the MLE
+lambda_grid <- seq(0.5, 5, length.out = 500)
+
+loglik_values <- sapply(
+  lambda_grid,
+  poisson_loglik,
+  data = x
+)
+
+likelihood_df <- data.frame(
+  lambda = lambda_grid,
+  log_likelihood = loglik_values
+)
+
+# Numerical maximizer on the grid
+lambda_grid_max <- lambda_grid[which.max(loglik_values)]
+
+cat("Grid-based maximizer approximately =", lambda_grid_max, "\n")
+cat("Analytical MLE =", lambda_hat, "\n")
+```
+
+### 22. Likelihood visualisation
+
+```{r}
+p_likelihood <- ggplot(
+  likelihood_df,
+  aes(x = lambda, y = log_likelihood)
+) +
+  geom_line(linewidth = 1) +
+  geom_vline(
+    xintercept = lambda_hat,
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
+  annotate(
+    "text",
+    x = lambda_hat,
+    y = max(loglik_values),
+    label = paste0("MLE = ", round(lambda_hat, 2)),
+    vjust = -0.7
+  ) +
+  labs(
+    title = "Poisson Log-Likelihood",
+    subtitle = "The maximum occurs at the analytical MLE",
+    x = "λ",
+    y = "Log-likelihood"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(p_likelihood)
+```
+
+## Part IV — Parametric Bootstrap Theory
+
+### 23. What does bootstrap mean?
+
+The general purpose of the bootstrap is to approximate the sampling
+distribution of a statistic.
+
+Suppose
+
+$$
+T=T(X_1,\ldots,X_n)
+$$
+
+is a statistic whose sampling distribution is difficult to derive
+analytically.
+
+If we could repeatedly generate new samples from the true population
+distribution,
+
+$$
+(X_1^{(b)},\ldots,X_n^{(b)}),
+$$
+
+we could calculate
+
+$$
+T^{(b)}
+=
+T(X_1^{(b)},\ldots,X_n^{(b)}).
+$$
+
+The empirical distribution of these statistics would approximate the
+sampling distribution of $T$.
+
+In the present problem, the true distribution is unknown, but under
+$H_0$ it is assumed to belong to the Poisson family.
+
+This allows us to use a **parametric bootstrap**.
+
+### 24. Parametric versus non-parametric bootstrap
+
+#### Non-parametric bootstrap
+
+The empirical distribution of the observed data is used as the
+resampling distribution.
+
+We would repeatedly sample with replacement from
+
+$$
+\{x_1,\ldots,x_n\}.
+$$
+
+#### Parametric bootstrap
+
+We assume a parametric model and estimate its parameters.
+
+Here the model is
+
+$$
+X_i\sim\operatorname{Poisson}(\lambda)
+$$
+
+and the estimated parameter is
+
+$$
+\hat{\lambda}=2.55.
+$$
+
+Therefore,
+
+$$
+\boxed{
+X_i^*
+\sim
+\operatorname{Poisson}(2.55).
+}
+$$
+
+The project specifically asks for this parametric approach.
+
+### 25. Why simulate from the fitted Poisson model?
+
+Under the null hypothesis,
+
+$$
+X_i\sim\operatorname{Poisson}(\lambda).
+$$
+
+However, $\lambda$ is unknown.
+
+The maximum likelihood estimator is
+
+$$
+\hat{\lambda}=\bar{x}=2.55.
+$$
+
+Therefore, the fitted null model is
+
+$$
+\boxed{
+X_i^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(2.55).
+}
+$$
+
+This produces artificial datasets that satisfy the null model while
+retaining the same sample size as the original data.
+
+The bootstrap therefore asks:
+
+> If the fitted Poisson model were the data-generating mechanism, what
+> would the statistic $S^2/\bar X$ look like across repeated samples
+> of size 20?
+
+### 26. Why must the bootstrap samples also have $n=20$?
+
+The observed statistic was calculated from
+
+$$
+n=20
+$$
+
+observations.
+
+Its sampling distribution depends on sample size.
+
+Therefore, each bootstrap sample must also contain exactly
+
+$$
+\boxed{n=20}
+$$
+
+observations.
+
+If we simulated samples of size 100 instead, we would be approximating
+the distribution of a statistic based on 100 observations, which is not
+the distribution relevant to our observed statistic.
+
+Thus the bootstrap reproduces the original sample size.
+
+### 27. Why are bootstrap observations iid?
+
+The fitted null model is
+
+$$
+X_i^*\overset{iid}{\sim}
+\operatorname{Poisson}(\hat{\lambda}).
+$$
+
+Therefore each bootstrap observation:
+
+1. follows the same Poisson distribution;
+2. is generated independently of the others.
+
+This reproduces the iid sampling assumption used in the original
+statistical model.
+
+For each bootstrap replication $b$,
+
+$$
+X_{b1}^*,\ldots,X_{bn}^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(2.55).
+$$
+
+### 28. Why do we repeat the bootstrap $M$ times?
+
+One simulated sample produces only one simulated value
+
+$$
+\hat{\phi}^*.
+$$
+
+That is insufficient to characterize its distribution.
+
+Therefore, we generate
+
+$$
+M
+$$
+
+independent bootstrap samples.
+
+This produces
+
+$$
+\hat{\phi}_1^*,
+\hat{\phi}_2^*,
+\ldots,
+\hat{\phi}_M^*.
+$$
+
+The empirical distribution of these values approximates the null sampling
+distribution of the statistic.
+
+The number $M$ controls **Monte Carlo error**, not the original sample
+size.
+
+Thus:
+
+$$
+n=20
+$$
+
+describes the size of each dataset, while
+
+$$
+M
+$$
+
+describes how many simulated datasets we generate.
+
+### 29. Bootstrap distribution of the dispersion statistic
+
+For bootstrap replication $b$, generate
+
+$$
+X_{b1}^*,\ldots,X_{bn}^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(2.55).
+$$
+
+Calculate
+
+$$
+\bar X_b^*
+=
+\frac1n\sum_{i=1}^{n}X_{bi}^*
+$$
+
+and
+
+$$
+S_b^{*2}
+=
+\frac1{n-1}
+\sum_{i=1}^{n}
+(X_{bi}^*-\bar X_b^*)^2.
+$$
+
+Then calculate
+
+$$
+\boxed{
+\hat{\phi}_b^*
+=
+\frac{S_b^{*2}}{\bar X_b^*}.
+}
+$$
+
+After $M$ replications we obtain
+
+$$
+\hat{\phi}_1^*,\ldots,\hat{\phi}_M^*.
+$$
+
+These values form the empirical parametric-bootstrap approximation to
+the null distribution of the dispersion statistic.
+
+## Part V — Monte Carlo Inference
+
+### 30. Empirical p-value
+
+The theoretical one-sided p-value is
+
+$$
+p
+=
+P_{H_0}
+\left(
+\hat{\phi}\geq\hat{\phi}_{obs}
+\right).
+$$
+
+This probability is difficult to derive analytically for the statistic
+
+$$
+\hat{\phi}=\frac{S^2}{\bar X}.
+$$
+
+Therefore, approximate it using the bootstrap.
+
+Define
+
+$$
+I_b
+=
+\begin{cases}
+1,
+&
+\hat{\phi}_b^*
+\geq
+\hat{\phi}_{obs},
+\\
+0,
+&
+\hat{\phi}_b^*
+<
+\hat{\phi}_{obs}.
+\end{cases}
+$$
+
+Then the Monte Carlo estimator is
+
+$$
+\boxed{
+\hat p
+=
+\frac1M
+\sum_{b=1}^{M}I_b.
+}
+$$
+
+Equivalently,
+
+$$
+\boxed{
+\hat p
+=
+\frac{
+\#\{\hat{\phi}_b^*
+\geq\hat{\phi}_{obs}\}
+}{M}.
+}
+$$
+
+#### Tail convention
+
+The project description asks for the proportion of bootstrap statistics that are greater than the observed statistic.
+
+For hypothesis testing, it is conventional to define the upper-tail probability as the probability of obtaining a value **at least as extreme as** the observed value:
+
+$$
+p=P_{H_0}(T\ge T_{\mathrm{obs}}).
+$$
+
+Therefore, the implementation uses
+
+$$
+I(\hat\phi_b^*\ge\hat\phi_{\mathrm{obs}}).
+$$
+
+The use of $\ge$, rather than $>$, is particularly relevant because the Poisson distribution is discrete and therefore the bootstrap statistic can have non-zero probability of ties.
+
+For completeness, a sensitivity calculation using $>$ can also be reported. The scientific conclusion is unchanged in this dataset.
+
+### 31. Expectation of the Monte Carlo p-value estimator
+
+Under the null distribution,
+
+$$
+I_b\sim\operatorname{Bernoulli}(p).
+$$
+
+Therefore,
+
+$$
+E[I_b]=p.
+$$
+
+Since
+
+$$
+\hat p
+=
+\frac1M\sum_{b=1}^{M}I_b,
+$$
+
+linearity of expectation gives
+
+$$
+E[\hat p]
+=
+\frac1M\sum_{b=1}^{M}E[I_b].
+$$
+
+Hence,
+
+$$
+E[\hat p]
+=
+\frac1M(Mp)
+=
+p.
+$$
+
+Therefore,
+
+$$
+\boxed{
+E[\hat p]=p.
+}
+$$
+
+Thus the simple Monte Carlo tail-proportion estimator is unbiased for
+the corresponding simulation probability.
+
+### 32. Variance of the Monte Carlo p-value estimator
+
+Since
+
+$$
+I_b\sim\operatorname{Bernoulli}(p),
+$$
+
+we have
+
+$$
+\operatorname{Var}(I_b)=p(1-p).
+$$
+
+Assuming independent bootstrap replications,
+
+$$
+\operatorname{Var}(\hat p)
+=
+\operatorname{Var}
+\left(
+\frac1M\sum_{b=1}^{M}I_b
+\right).
+$$
+
+Therefore,
+
+$$
+\operatorname{Var}(\hat p)
+=
+\frac1{M^2}
+\sum_{b=1}^{M}p(1-p).
+$$
+
+Hence,
+
+$$
+\boxed{
+\operatorname{Var}(\hat p)
+=
+\frac{p(1-p)}{M}.
+}
+$$
+
+The Monte Carlo standard error is therefore
+
+$$
+\boxed{
+SE_{MC}(\hat p)
+=
+\sqrt{\frac{p(1-p)}{M}}.
+}
+$$
+
+Since $p$ is unknown, estimate it using $\hat p$:
+
+$$
+\boxed{
+\widehat{SE}_{MC}
+=
+\sqrt{
+\frac{\hat p(1-\hat p)}{M}
+}.
+}
+$$
+
+### 33. Monte Carlo convergence
+
+Because
+
+$$
+I_1,\ldots,I_M
+$$
+
+are iid Bernoulli random variables with finite expectation $p$, the
+Law of Large Numbers gives
+
+$$
+\frac1M\sum_{b=1}^{M}I_b
+\overset{p}{\longrightarrow}
+p
+$$
+
+as
+
+$$
+M\to\infty.
+$$
+
+Therefore,
+
+$$
+\boxed{
+\hat p_M
+\overset{p}{\longrightarrow}
+p.
+}
+$$
+
+This is the theoretical reason that increasing the number of bootstrap
+replications improves the numerical stability of the Monte Carlo estimate.
+
+However, the convergence rate is
+
+$$
+O(M^{-1/2}),
+$$
+
+so increasing $M$ has diminishing returns.
+
+### 34. Choosing the number of bootstrap replications
+
+The Monte Carlo standard error is
+
+$$
+SE_{MC}
+=
+\sqrt{
+\frac{p(1-p)}{M}
+}.
+$$
+
+Since
+
+$$
+p(1-p)\leq\frac14,
+$$
+
+we obtain the conservative bound
+
+$$
+SE_{MC}
+\leq
+\frac{1}{2\sqrt M}.
+$$
+
+For example, requiring
+
+$$
+SE_{MC}\leq0.005
+$$
+
+gives
+
+$$
+\frac1{2\sqrt M}\leq0.005.
+$$
+
+Therefore,
+
+$$
+M\geq10000.
+$$
+
+Thus $M=10,000$ is already a reasonable minimum for a preliminary
+analysis.
+
+For the final analysis, we will use a larger value, such as
+
+$$
+\boxed{M=100,000},
+$$
+
+provided computational resources are adequate.
+
+We will also empirically examine convergence as $M$ increases.
+
+### 35. Reproducibility
+
+Monte Carlo simulation uses pseudorandom numbers.
+
+Therefore, different random seeds can produce slightly different
+bootstrap samples and hence slightly different estimates of the
+Monte Carlo p-value.
+
+A random seed allows us to reproduce a particular simulation.
+
+Importantly:
+
+> The random seed is a computational reproducibility device, not a
+> statistical assumption.
+
+We will later investigate sensitivity to different seeds.
+
+### 36. Potential numerical issue: $\bar X^*=0$
+
+The bootstrap statistic is
+
+$$
+\hat{\phi}^*
+=
+\frac{S^{*2}}{\bar X^*}.
+$$
+
+Because Poisson observations are non-negative,
+
+$$
+\bar X^*=0
+$$
+
+can occur only if every observation in the bootstrap sample is zero.
+
+In that event,
+
+$$
+S^{*2}=0
+$$
+
+and therefore the ratio becomes
+
+$$
+\frac00,
+$$
+
+which is mathematically undefined.
+
+Under the fitted model,
+
+$$
+X_i^*\sim\operatorname{Poisson}(2.55),
+$$
+
+the probability that all 20 observations are zero is
+
+$$
+P(\bar X^*=0)
+=
+P(X_1^*=0,\ldots,X_{20}^*=0)
+=
+(e^{-2.55})^{20}
+=
+e^{-51}.
+$$
+
+This is approximately
+
+$$
+7.18\times10^{-23},
+$$
+
+so it is effectively negligible in this application.
+
+For computational robustness, if an all-zero bootstrap sample occurs,
+we will assign the test statistic the value
+
+$$
+\hat{\phi}^*=0.
+$$
+
+This is a computational convention, not a claim that $0/0=0$.
+It simply ensures that the impossible-to-negligible special case does
+not cause the R calculation to fail.
+
+### Analysis Pipeline
+
+The complete statistical procedure can be summarized as follows:
+
+$$
+\boxed{\text{Observed data}}
+$$
+
+$$
+\downarrow
+$$
+
+$$
+\bar{x}=2.55,
+\qquad
+s^2=9.839474
+$$
+
+$$
+\downarrow
+$$
+
+$$
+\boxed{
+\hat{\phi}_{obs}
+=
+\frac{s^2}{\bar{x}}
+=
+3.8586
+}
+$$
+
+$$
+\downarrow
+$$
+
+#### Fit the null model
+
+$$
+H_0:X_i\overset{iid}{\sim}\operatorname{Poisson}(\lambda)
+$$
+
+$$
+\downarrow
+$$
+
+#### Estimate the unknown parameter
+
+$$
+\hat{\lambda}=\bar{x}=2.55
+$$
+
+$$
+\downarrow
+$$
+
+#### Generate bootstrap samples
+
+For
+
+$$
+b=1,\ldots,M,
+$$
+
+generate
+
+$$
+X_{b1}^*,\ldots,X_{bn}^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(2.55).
+$$
+
+$$
+\downarrow
+$$
+
+#### Calculate the statistic for each bootstrap sample
+
+$$
+\hat{\phi}_b^*
+=
+\frac{S_b^{*2}}{\bar X_b^*}
+$$
+
+$$
+\downarrow
+$$
+
+#### Approximate the upper-tail probability
+
+$$
+\hat p_{\mathrm{MC}}
+=
+\frac1M
+\sum_{b=1}^{M}
+I\left(
+\hat{\phi}_b^*
+\ge
+\hat{\phi}_{obs}
+\right)
+$$
+
+$$
+\downarrow
+$$
+
+#### Statistical decision
+
+$$
+\hat p_{\mathrm{MC}}<\alpha
+\quad\Longrightarrow\quad
+\text{Reject }H_0.
+$$
+
+This separates the mathematical model, parameter estimation, simulation, test statistic, Monte Carlo approximation, and final decision into distinct stages.
+
+## PART VI — R implementation
+
+### 37. Parameters
+
+```{r}
+# Core parameters
+n <- length(x)
+lambda_hat <- mean(x)
+
+# Final number of bootstrap replications
+M <- 100000
+
+# Reproducible seed
+bootstrap_seed <- 202650
+
+cat("n =", n, "\n")
+cat("lambda_hat =", lambda_hat, "\n")
+cat("M =", M, "\n")
+cat("seed =", bootstrap_seed, "\n")
+```
+
+### 38. Small bootstrap demonstration
+
+Before running $M=100,000$ replications, we first demonstrate the
+algorithm with
+
+$$
+M=5.
+$$
+
+This is **not** sufficient for final inference.
+
+It is only used to make every step visible.
+
+For each replication:
+
+1. Generate $n=20$ iid Poisson observations.
+2. Calculate the bootstrap mean.
+3. Calculate the bootstrap sample variance.
+4. Calculate the variance-to-mean ratio.
+5. Store the result.
+
+The final analysis will use a much larger $M$.
+
+```{r}
+# Small demonstration
+set.seed(202650)
+
+M_demo <- 5
+
+demo_results <- vector("list", M_demo)
+
+for (b in seq_len(M_demo)) {
+  
+  # Step 1: generate one iid Poisson sample of size n
+  x_star <- rpois(n, lambda = lambda_hat)
+  
+  # Step 2: calculate bootstrap mean
+  mean_star <- mean(x_star)
+  
+  # Step 3: calculate bootstrap sample variance
+  variance_star <- var(x_star)
+  
+  # Step 4: calculate dispersion ratio
+  if (mean_star == 0) {
+    phi_star <- 0
+  } else {
+    phi_star <- variance_star / mean_star
+  }
+  
+  demo_results[[b]] <- data.frame(
+    replication = b,
+    mean_star = mean_star,
+    variance_star = variance_star,
+    phi_star = phi_star
+  )
+}
+
+demo_results_df <- bind_rows(demo_results)
+
+print(demo_results_df)
+```
+
+### 39. Demonstrate one bootstrap sample in detail
+
+```{r}
+set.seed(202650)
+
+# Generate exactly one bootstrap sample
+x_star_example <- rpois(n, lambda = lambda_hat)
+
+cat("Bootstrap sample:\n")
+print(x_star_example)
+
+cat("\nBootstrap mean:\n")
+print(mean(x_star_example))
+
+cat("\nBootstrap sample variance:\n")
+print(var(x_star_example))
+
+cat("\nBootstrap dispersion ratio:\n")
+if (mean(x_star_example) == 0) {
+  print(0)
+} else {
+  print(var(x_star_example) / mean(x_star_example))
+}
+```
+
+### 40. Full parametric bootstrap algorithm
+
+We now implement the complete algorithm.
+
+For
+
+$$
+b=1,\ldots,M,
+$$
+
+we generate
+
+$$
+X_{b1}^*,\ldots,X_{bn}^*
+\overset{iid}{\sim}
+\operatorname{Poisson}(\hat\lambda).
+$$
+
+Then calculate
+
+$$
+\bar X_b^*
+=
+\frac1n\sum_{i=1}^{n}X_{bi}^*
+$$
+
+and
+
+$$
+S_b^{*2}
+=
+\frac1{n-1}
+\sum_{i=1}^{n}
+(X_{bi}^*-\bar X_b^*)^2.
+$$
+
+Finally,
+
+$$
+\hat{\phi}_b^*
+=
+\frac{S_b^{*2}}{\bar X_b^*}.
+$$
+
+We store all $M$ values of $\hat{\phi}_b^*$.
+
+### 41. Efficient bootstrap generation
+
+```{r}
+# ============================================================
+# Full parametric bootstrap
+# ============================================================
+
+set.seed(bootstrap_seed)
+
+# Generate M x n bootstrap observations
+bootstrap_matrix <- matrix(
+  rpois(M * n, lambda = lambda_hat),
+  nrow = M,
+  ncol = n
+)
+
+# Bootstrap sample means
+bootstrap_means <- rowMeans(bootstrap_matrix)
+
+# Bootstrap sample variances
+# Using:
+# S^2 = [sum(X_i^2) - n * mean(X)^2] / (n - 1)
+bootstrap_variances <- (
+  rowSums(bootstrap_matrix^2) -
+    n * bootstrap_means^2
+) / (n - 1)
+
+# Bootstrap dispersion ratios
+bootstrap_phi <- ifelse(
+  bootstrap_means == 0,
+  0, # Zero change
+  bootstrap_variances / bootstrap_means
+)
+
+zero_mean_samples <- sum(bootstrap_means == 0)
+
+# Store results in a data frame
+bootstrap_results <- data.frame(
+  replication = seq_len(M),
+  mean_star = bootstrap_means,
+  variance_star = bootstrap_variances,
+  phi_star = bootstrap_phi
+)
+
+cat("Bootstrap completed.\n")
+cat("Number of replications:", nrow(bootstrap_results), "\n")
+cat("Observations per replication:", ncol(bootstrap_matrix), "\n")
+cat("All-zero bootstrap samples:", zero_mean_samples, "\n")
+```
+
+### 42. Validate bootstrap dimensions
+
+```{r}
+# Bootstrap structural validation
+
+cat("Expected number of replications:", M, "\n")
+cat("Actual number of replications:", nrow(bootstrap_matrix), "\n")
+
+cat("Expected observations per sample:", n, "\n")
+cat("Actual observations per sample:", ncol(bootstrap_matrix), "\n")
+
+stopifnot(nrow(bootstrap_matrix) == M)
+stopifnot(ncol(bootstrap_matrix) == n)
+stopifnot(length(bootstrap_phi) == M)
+
+cat("\nBootstrap dimension checks passed.\n")
+```
+
+### 43. Check missing and invalid values
+
+```{r}
+# Check for numerical problems
+
+bootstrap_diagnostics <- data.frame(
+  missing_mean = sum(is.na(bootstrap_means)),
+  missing_variance = sum(is.na(bootstrap_variances)),
+  undefined_phi = sum(is.na(bootstrap_phi)),
+  infinite_phi = sum(is.infinite(bootstrap_phi)),
+  negative_phi = sum(bootstrap_phi < 0, na.rm = TRUE),
+  zero_mean_samples = sum(bootstrap_means == 0)
+)
+
+print(bootstrap_diagnostics)
+
+# Means and variances should contain no missing values
+stopifnot(!anyNA(bootstrap_means))
+stopifnot(!anyNA(bootstrap_variances))
+
+# Infinite and negative dispersion ratios should not occur
+stopifnot(!any(is.infinite(bootstrap_phi)))
+stopifnot(all(bootstrap_phi >= 0, na.rm = TRUE))
+
+cat("\nBootstrap numerical checks passed.\n")
+```
+
+## PART VII — Bootstrap distribution
+
+### 44. Describing the bootstrap distribution
+
+The bootstrap values
+
+$$
+\hat{\phi}_1^*,\ldots,\hat{\phi}_M^*
+$$
+
+form an empirical approximation to the null distribution of the
+dispersion statistic.
+
+We should inspect:
+
+- mean,
+- median,
+- standard deviation,
+- quantiles,
+- minimum,
+- maximum.
+
+The distribution is not expected to be symmetric in general because
+the statistic is a ratio of two random quantities.
+
+```{r}
+bootstrap_summary <- data.frame(
+  mean = mean(bootstrap_phi),
+  median = median(bootstrap_phi),
+  sd = sd(bootstrap_phi),
+  min = min(bootstrap_phi),
+  q025 = quantile(bootstrap_phi, 0.025),
+  q25 = quantile(bootstrap_phi, 0.25),
+  q75 = quantile(bootstrap_phi, 0.75),
+  q975 = quantile(bootstrap_phi, 0.975),
+  max = max(bootstrap_phi)
+)
+
+print(bootstrap_summary)
+```
+
+### 45. Quantiles
+
+```{r}
+# Selected empirical quantiles
+quantile(
+  bootstrap_phi,
+  probs = c(
+    0,
+    0.01,
+    0.025,
+    0.05,
+    0.10,
+    0.25,
+    0.50,
+    0.75,
+    0.90,
+    0.95,
+    0.975,
+    0.99,
+    1
+  )
+)
+```
+
+### 46. Bootstrap histogram
+
+```{r}
+# Colorblind-friendly palette
+cb_blue <- "#0072B2"
+cb_orange <- "#E69F00"
+cb_red <- "#D55E00"
+cb_green <- "#009E73"
+cb_purple <- "#CC79A7"
+
+p_bootstrap_hist <- ggplot(
+  bootstrap_results,
+  aes(x = phi_star)
+) +
+  geom_histogram(
+    bins = 80,
+    fill = cb_blue,
+    color = "white",
+    alpha = 0.85
+  ) +
+  geom_vline(
+    xintercept = 1,
+    linetype = "dashed",
+    linewidth = 0.9,
+    color = cb_green
+  ) +
+  geom_vline(
+    xintercept = phi_obs,
+    linetype = "solid",
+    linewidth = 1.1,
+    color = cb_red
+  ) +
+  labs(
+    title = "Parametric Bootstrap Null Distribution",
+    subtitle = paste0(
+      "M = ", format(M, big.mark = ","),
+      "; observed ratio = ", round(phi_obs, 3)
+    ),
+    x = "Bootstrap dispersion ratio",
+    y = "Frequency"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(
+  p_bootstrap_hist
+)
+```
+
+### 47. Add density
+
+```{r}
+p_bootstrap_density <- ggplot(
+  bootstrap_results,
+  aes(x = phi_star)
+) +
+  geom_density(
+    fill = cb_blue,
+    alpha = 0.35,
+    linewidth = 0.8
+  ) +
+  geom_vline(
+    xintercept = 1,
+    linetype = "dashed",
+    linewidth = 0.9,
+    color = cb_green
+  ) +
+  geom_vline(
+    xintercept = phi_obs,
+    linewidth = 1.1,
+    color = cb_red
+  ) +
+  labs(
+    title = "Bootstrap Density of the Dispersion Statistic",
+    subtitle = "The green line is the Poisson benchmark; the red line is observed",
+    x = "Bootstrap dispersion ratio",
+    y = "Density"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(
+  p_bootstrap_density
+)
+```
+
+### 48. Empirical CDF
+
+```{r}
+p_ecdf <- ggplot(
+  bootstrap_results,
+  aes(x = phi_star)
+) +
+  stat_ecdf(
+    linewidth = 1,
+    color = cb_blue
+  ) +
+  geom_vline(
+    xintercept = phi_obs,
+    linewidth = 1.1,
+    linetype = "dashed",
+    color = cb_red
+  ) +
+  labs(
+    title = "Empirical CDF of the Bootstrap Dispersion Statistic",
+    x = "Bootstrap dispersion ratio",
+    y = "Empirical cumulative probability"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(
+  p_ecdf
+)
+```
+
+## PART VIII — Monte Carlo p-value
+
+### 49. Calculating the Monte Carlo p-value
+
+The observed statistic is
+
+$$
+\hat{\phi}_{obs}.
+$$
+
+We count how many bootstrap statistics satisfy
+
+$$
+\hat{\phi}_b^*
+\geq
+\hat{\phi}_{obs}.
+$$
+
+Let
+
+$$
+B=
+\sum_{b=1}^{M}
+I(
+\hat{\phi}_b^*
+\geq
+\hat{\phi}_{obs}
+).
+$$
+
+Then
+
+$$
+\boxed{
+\hat p=\frac{B}{M}.
+}
+$$
+
+This is the empirical upper-tail probability under the fitted null model.
+
+```{r}
+# Number of bootstrap statistics at least as large as the observed statistic
+B <- sum(bootstrap_phi >= phi_obs)
+
+# Raw Monte Carlo tail-probability estimate
+p_value_raw <- B / M
+
+# Monte Carlo resolution
+p_resolution <- 1 / M
+
+# Conservative upper bound based only on the absence of exceedances
+# If B = 0, the empirical p-value is 0 but the true tail probability
+# is not established to be exactly zero.
+p_upper_resolution <- if (B == 0) 1 / M else NA_real_
+
+cat("Observed statistic =", phi_obs, "\n")
+cat("Bootstrap replications =", M, "\n")
+cat("Exceedances =", B, "\n")
+cat("Raw Monte Carlo p-value =", p_value_raw, "\n")
+cat("Monte Carlo resolution =", p_resolution, "\n")
+
+if (B == 0) {
+  cat(
+    "No bootstrap statistic was at least as large as the observed statistic.\n"
+  )
+  cat(
+    "Therefore the raw Monte Carlo estimate is 0, with tail-probability\n",
+    "resolution 1/M =", p_resolution, ".\n"
+  )
+}
+```
+
+#### Interpretation when no bootstrap exceedances are observed
+
+In the present simulation,
+
+$$
+M=100{,}000
+$$
+
+bootstrap samples were generated, and none of the simulated dispersion statistics was at least as large as the observed statistic:
+
+$$
+B=0.
+$$
+
+Therefore, the raw Monte Carlo estimate of the upper-tail probability is
+
+$$
+\widehat p_{\mathrm{MC}}
+=
+\frac{B}{M}
+=
+\frac{0}{100000}
+=
+0.
+$$
+
+However, this should **not** be interpreted as saying that the true p-value is exactly zero. A finite Monte Carlo experiment cannot establish that a probability is exactly zero.
+
+Instead, the result means that no exceedance was observed among the $100{,}000$ simulated replications. The smallest positive probability that can be resolved by the simple empirical proportion is
+
+$$
+\frac{1}{M}
+=
+10^{-5}.
+$$
+
+Thus, the simulation provides very strong evidence that the upper-tail probability is smaller than the resolution of the simulation.
+
+The important distinction is therefore:
+
+$$
+\boxed{
+\widehat p_{\mathrm{MC}}=0
+\quad\text{does not mean}\quad
+p=0.
+}
+$$
+
+It means that zero exceedances were observed in $M=100{,}000$ Monte Carlo replications.
+
+For a formal finite-simulation uncertainty statement, treating the exceedance count as a binomial count gives the one-sided 95% Clopper–Pearson upper confidence bound
+
+$$
+1-(0.05)^{1/M}
+\approx 2.996\times10^{-5}.
+$$
+
+Thus even allowing for Monte Carlo uncertainty, the estimated upper-tail probability is extremely small and far below the chosen significance level
+
+$$
+\alpha=0.05.
+$$
+
+The statistical decision is therefore unchanged.
+
+### 50. Visualize the p-value directly
+
+```{r}
+# Bootstrap distribution with upper-tail region highlighted
+
+bootstrap_plot_df <- bootstrap_results %>%
+  mutate(
+    extreme = phi_star >= phi_obs
+  )
+
+p_tail <- ggplot(
+  bootstrap_plot_df,
+  aes(x = phi_star)
+) +
+  geom_histogram(
+    data = subset(bootstrap_plot_df, !extreme),
+    bins = 80,
+    fill = cb_blue,
+    color = "white",
+    alpha = 0.8
+  ) +
+  geom_histogram(
+    data = subset(bootstrap_plot_df, extreme),
+    bins = 80,
+    fill = cb_orange,
+    color = "white",
+    alpha = 0.9
+  ) +
+  geom_vline(
+    xintercept = phi_obs,
+    color = cb_red,
+    linewidth = 1.2,
+    linetype = "dashed"
+  ) +
+  labs(
+    title = "Monte Carlo Upper-Tail Probability",
+    subtitle = paste0(
+      "Observed ratio = ", round(phi_obs, 3),
+      "; estimated p-value = ", signif(p_value_raw, 4)
+    ),
+    x = "Bootstrap dispersion ratio",
+    y = "Frequency"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(
+  p_tail
+)
+```
+
+#### Observed statistic versus the largest simulated value
+
+The largest bootstrap dispersion statistic obtained in the $M=100000$ simulations was
+
+$$
+\max_b\hat\phi_b^*
+=
+3.848970.
+$$
+
+The observed statistic was
+
+$$
+\hat\phi_{\mathrm{obs}}
+=
+3.858617.
+$$
+
+Therefore,
+
+$$
+\hat\phi_{\mathrm{obs}}
+-
+\max_b\hat\phi_b^*
+\approx0.009647.
+$$
+
+Thus the observed statistic lies beyond the entire set of bootstrap statistics generated in this Monte Carlo experiment.
+
+This is consistent with the observed exceedance count
+
+$$
+B=0.
+$$
+
+It should nevertheless be interpreted as a finite Monte Carlo result rather than proof that the theoretical tail probability is exactly zero.
+
+```{r}
+tail_zoom <- bootstrap_results %>%
+  filter(phi_star >= quantile(phi_star, 0.99))
+
+p_tail_zoom <- ggplot(
+  tail_zoom,
+  aes(x = phi_star)
+) +
+  geom_histogram(
+    bins = 40,
+    fill = cb_blue,
+    color = "white",
+    alpha = 0.85
+  ) +
+  geom_vline(
+    xintercept = phi_obs,
+    color = cb_red,
+    linewidth = 1.2,
+    linetype = "dashed"
+  ) +
+  labs(
+    title = "Upper Tail of the Bootstrap Distribution",
+    subtitle = paste0(
+      "Observed statistic = ", round(phi_obs, 4),
+      "; exceedances = ", B
+    ),
+    x = "Bootstrap dispersion ratio",
+    y = "Frequency"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(
+  p_tail_zoom
+)
+```
+
+### 51. Statistical decision
+
+Choose the significance level
+
+$$
+\boxed{\alpha=0.05}.
+$$
+
+The decision rule is
+
+$$
+\boxed{
+\hat p<\alpha
+\quad\Longrightarrow\quad
+\text{reject }H_0
+}
+$$
+
+and
+
+$$
+\boxed{
+\hat p\geq\alpha
+\quad\Longrightarrow\quad
+\text{fail to reject }H_0.
+}
+$$
+
+Importantly, failing to reject $H_0$ does not prove that the Poisson
+model is true.
+
+Likewise, rejecting $H_0$ specifically provides evidence against the
+Poisson mean-variance relationship being adequate.
+
+It does not by itself identify the cause of the overdispersion.
+
+```{r}
+# Statistical decision
+alpha <- 0.05
+
+decision <- if (p_value_raw < alpha) {
+  "Reject H0"
+} else {
+  "Fail to reject H0"
+}
+
+decision_text <- if (p_value_raw < alpha) {
+  "There is statistically significant evidence of overdispersion relative to the fitted Poisson null model."
+} else {
+  "There is insufficient statistical evidence of overdispersion relative to the fitted Poisson null model."
+}
+
+cat("Significance level alpha =", alpha, "\n")
+cat("Monte Carlo p-value =", p_value_raw, "\n")
+cat("Decision:", decision, "\n")
+cat(decision_text, "\n")
+```
+
+## PART IX — Monte Carlo uncertainty
+
+### 52. Monte Carlo uncertainty
+
+The estimated p-value itself is a Monte Carlo quantity.
+
+Its standard error is approximately
+
+$$
+\boxed{
+\widehat{SE}_{MC}
+=
+\sqrt{
+\frac{\hat p(1-\hat p)}{M}
+}.
+}
+$$
+
+This measures uncertainty caused by using a finite number of simulation
+replications.
+
+It is conceptually different from sampling uncertainty in the original
+20-car dataset.
+
+Thus we should report both:
+
+$$
+\hat p
+$$
+
+and
+
+$$
+\widehat{SE}_{MC}.
+$$
+
+```{r}
+# Monte Carlo uncertainty
+
+# Monte Carlo standard error
+mcse <- NA_real_
+
+if (B > 0 && B < M) {
+
+  mcse <- sqrt(p_value_raw * (1 - p_value_raw) / M)
+
+  cat(
+    "Estimated Monte Carlo p-value:", p_value_raw, "\n"
+  )
+
+  cat(
+    "Monte Carlo standard error:", mcse, "\n"
+  )
+
+  cat(
+    "Approximate 95% Monte Carlo interval: [",
+    max(0, p_value_raw - 1.96 * mcse),
+    ", ",
+    min(1, p_value_raw + 1.96 * mcse),
+    "]\n",
+    sep = ""
+  )
+
+} else if (B == 0) {
+
+  # One-sided 95% Clopper-Pearson upper confidence bound
+  p_upper_95 <- 1 - 0.05^(1 / M)
+
+  cat(
+    "Raw Monte Carlo p-value: 0\n"
+  )
+
+  cat(
+    "No exceedances were observed among", M,
+    "bootstrap replications.\n"
+  )
+
+  cat(
+    "Monte Carlo resolution 1/M:", 1 / M, "\n"
+  )
+
+  cat(
+    "One-sided 95% upper confidence bound:",
+    p_upper_95, "\n"
+  )
+
+} else if (B == M) {
+
+  mcse <- sqrt(p_value_raw * (1 - p_value_raw) / M)
+
+  cat(
+    "Raw Monte Carlo p-value:", p_value_raw, "\n"
+  )
+
+  cat(
+    "All bootstrap statistics were at least as large as the observed statistic.\n"
+  )
+}
+```
+
+### Two Sources of Uncertainty
+
+Two different sources of uncertainty should not be confused.
+
+#### 1. Sampling uncertainty
+
+The original dataset contains only
+
+$$
+n=20
+$$
+
+cars. Therefore, the observed statistic
+
+$$
+\hat{\phi}_{obs}
+$$
+
+is itself random.
+
+This is the statistical uncertainty associated with the original experiment.
+
+#### 2. Monte Carlo uncertainty
+
+The bootstrap distribution is approximated using only
+
+$$
+M
+$$
+
+simulated datasets.
+
+Therefore, the estimated p-value is also subject to simulation error.
+
+These are conceptually different:
+
+$$
+\boxed{
+n
+\text{ controls the original statistical experiment}
+}
+$$
+
+whereas
+
+$$
+\boxed{
+M
+\text{ controls the numerical accuracy of the Monte Carlo approximation}.
+}
+$$
+
+Increasing $M$ does not create more information about the original 20 cars. It only improves the numerical approximation to the bootstrap tail probability.
+
+## PART X — Bootstrap validation
+
+### 53. Bootstrap diagnostic: mean of the simulated means
+
+Under the fitted Poisson model,
+
+$$
+E[X^*]=\hat{\lambda}=2.55.
+$$
+
+Therefore,
+
+$$
+E[\bar X^*]=\hat{\lambda}=2.55.
+$$
+
+The empirical average of the bootstrap sample means should be close to
+$2.55$.
+
+This is a diagnostic check that the simulation is behaving as expected.
+It is not a separate hypothesis test.
+
+```{r}
+cat("Fitted lambda =", lambda_hat, "\n")
+cat("Mean of bootstrap means =", mean(bootstrap_means), "\n")
+cat("Difference =", mean(bootstrap_means) - lambda_hat, "\n")
+```
+
+### 54. Bootstrap diagnostic: variance of the simulated observations
+
+Under the fitted Poisson model,
+
+$$
+\operatorname{Var}(X^*)=\hat{\lambda}=2.55.
+$$
+
+For the sample mean,
+
+$$
+\operatorname{Var}(\bar X^*)
+=
+\frac{\hat{\lambda}}{n}.
+$$
+
+Therefore, theoretically,
+
+$$
+\operatorname{Var}(\bar X^*)
+=
+\frac{2.55}{20}
+=
+0.1275.
+$$
+
+The empirical variance of the bootstrap sample means should be reasonably
+close to this value for a sufficiently large $M$.
+
+```{r}
+theoretical_var_mean <- lambda_hat / n
+empirical_var_mean <- var(bootstrap_means)
+
+bootstrap_mean_check <- data.frame(
+  theoretical_variance = theoretical_var_mean,
+  empirical_variance = empirical_var_mean,
+  difference = empirical_var_mean - theoretical_var_mean
+)
+
+print(bootstrap_mean_check)
+```
+
+### 55. Check Poisson observations
+
+```{r}
+# Pool all simulated observations and inspect their empirical mean/variance
+
+bootstrap_observations <- as.vector(bootstrap_matrix)
+
+pooled_bootstrap_check <- data.frame(
+  theoretical_mean = lambda_hat,
+  empirical_mean = mean(bootstrap_observations),
+  theoretical_variance = lambda_hat,
+  empirical_variance = var(bootstrap_observations)
+)
+
+print(pooled_bootstrap_check)
+```
+
+## Part XI — Monte Carlo Convergence
+
+### 56. Convergence of the estimated p-value
+
+For a fixed sequence of bootstrap simulations, define
+
+$$
+\hat p_M
+=
+\frac1M
+\sum_{b=1}^{M}
+I(
+\hat{\phi}_b^*\geq\hat{\phi}_{obs}
+).
+$$
+
+As $M$ increases, the Law of Large Numbers implies
+
+$$
+\hat p_M
+\overset{p}{\longrightarrow}
+p.
+$$
+
+We therefore expect the estimated p-value to become increasingly stable
+as the number of bootstrap replications increases.
+
+We will calculate the cumulative Monte Carlo p-value for increasing
+values of $M$.
+
+```{r}
+# Cumulative exceedance indicator
+extreme_indicator <- as.integer(bootstrap_phi >= phi_obs)
+
+# Cumulative number of exceedances
+cumulative_exceedances <- cumsum(extreme_indicator)
+
+# Cumulative p-value
+cumulative_p <- cumulative_exceedances / seq_len(M)
+
+# Select useful checkpoints
+checkpoints <- c(
+  100,
+  500,
+  1000,
+  2500,
+  5000,
+  10000,
+  25000,
+  50000,
+  75000,
+  100000
+)
+
+checkpoints <- checkpoints[checkpoints <= M]
+
+convergence_df <- data.frame(
+  M = checkpoints,
+  p_hat = cumulative_p[checkpoints]
+)
+
+print(convergence_df)
+```
+
+#### Interpretation of the Monte Carlo convergence experiment
+
+For every checkpoint considered,
+
+$$
+M\in
+\{100,500,1000,2500,5000,10000,25000,50000,75000,100000\},
+$$
+
+the number of bootstrap statistics at least as large as the observed statistic was zero.
+
+Consequently,
+
+$$
+\hat p_M=0
+$$
+
+at every checkpoint.
+
+This does **not** establish that the true upper-tail probability is exactly zero. Instead, it means that no exceedance was observed in any of the simulated replications up to $M=100000$.
+
+The convergence experiment therefore demonstrates that the **observed Monte Carlo exceedance count is stable for the simulation sequence used here**. It does not demonstrate convergence of a non-zero numerical p-value.
+
+The finite Monte Carlo resolution is
+
+$$
+\frac{1}{M}.
+$$
+
+As $M$ increases, this resolution becomes finer. However, increasing $M$ does not change the original sample size
+
+$$
+n=20
+$$
+
+or the observed statistic
+
+$$
+\hat\phi_{\mathrm{obs}}.
+$$
+
+Thus, $M$ controls the numerical accuracy of the Monte Carlo approximation, whereas $n$ controls the statistical information contained in the original dataset.
+
+### 57. Convergence plot
+
+```{r}
+p_convergence <- ggplot(
+  convergence_df,
+  aes(x = M, y = p_hat)
+) +
+  geom_line(
+    linewidth = 1,
+    color = cb_blue
+  ) +
+  geom_point(
+    size = 2.5,
+    color = cb_blue
+  ) +
+  geom_hline(
+    yintercept = p_value_raw,
+    linetype = "dashed",
+    linewidth = 0.9,
+    color = cb_red
+  ) +
+  labs(
+    title = "Monte Carlo Convergence of the Estimated p-value",
+    subtitle = "The estimate stabilizes as the number of bootstrap replications increases",
+    x = "Number of bootstrap replications (M)",
+    y = "Estimated Monte Carlo p-value"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(
+  p_convergence
+)
+```
+
+### 58. Monte Carlo uncertainty when no exceedances are observed
+
+The usual plug-in Monte Carlo standard error is
+
+$$
+\widehat{SE}_{MC}
+=
+\sqrt{
+\frac{\hat p_M(1-\hat p_M)}{M}
+}.
+$$
+
+In this experiment,
+
+$$
+\hat p_M=0
+$$
+
+at every checkpoint. Consequently, the plug-in formula gives
+
+$$
+\widehat{SE}_{MC}=0.
+$$
+
+This numerical value should not be interpreted as meaning that there is literally no uncertainty in the underlying tail probability. It occurs because the estimator is at the boundary of its parameter space.
+
+When no exceedances are observed, it is more informative to report the Monte Carlo resolution
+
+$$
+\frac{1}{M}
+$$
+
+and, for the final $M=100000$ simulation, a one-sided binomial confidence bound for the underlying tail probability.
+
+For $B=0$, the one-sided 95% Clopper–Pearson upper bound is
+
+$$
+1-(0.05)^{1/M}
+\approx2.996\times10^{-5}.
+$$
+
+Thus the finite simulation provides a much more informative uncertainty statement than the plug-in value $0$ for the standard error.
+
+```{r}
+convergence_df <- convergence_df %>%
+  mutate(
+    mcse = sqrt(p_hat * (1 - p_hat) / M)
+  )
+
+print(convergence_df)
+```
+
+```{r}
+# Monte Carlo resolution as M increases
+
+convergence_df <- convergence_df %>%
+  mutate(
+    resolution = 1 / M
+  )
+
+p_resolution <- ggplot(
+  convergence_df,
+  aes(x = M, y = resolution)
+) +
+  geom_line(
+    linewidth = 1,
+    color = cb_blue
+  ) +
+  geom_point(
+    size = 2.5,
+    color = cb_blue
+  ) +
+  scale_y_log10() +
+  scale_x_log10() +
+  labs(
+    title = "Monte Carlo Resolution as M Increases",
+    subtitle = "The smallest positive empirical tail probability is 1/M",
+    x = "Number of bootstrap replications (M)",
+    y = "Monte Carlo resolution: 1/M"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(
+  p_resolution
+)
+```
+
+```{r}
+p_mcse <- ggplot(
+  convergence_df,
+  aes(x = M, y = mcse)
+) +
+  geom_line(
+    linewidth = 1,
+    color = cb_orange
+  ) +
+  geom_point(
+    size = 2.5,
+    color = cb_orange
+  ) +
+  labs(
+    title = "Monte Carlo Standard Error versus M",
+    x = "Number of bootstrap replications (M)",
+    y = "Estimated Monte Carlo standard error"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(
+  p_mcse
+)
+```
+
+## Part XII — Sensitivity to Random Seed
+
+### 59. Sensitivity to random seed
+
+A random seed determines which pseudorandom sequence is used.
+
+Changing the seed changes the particular simulated bootstrap samples.
+
+Therefore, the estimated p-value will not be mathematically identical
+for every seed when $M$ is finite.
+
+However, if $M$ is sufficiently large, the estimates should be close.
+
+This provides a practical demonstration of Monte Carlo stability.
+
+We will repeat the entire bootstrap using several different seeds while
+keeping:
+
+$$
+n=20,
+$$
+
+$$
+\hat{\lambda}=2.55,
+$$
+
+and
+
+$$
+M=100,000
+$$
+
+fixed.
+
+### 60. Seed sensitivity code
+
+```{r}
+# Seeds for sensitivity analysis
+seeds <- c(
+  1,
+  42,
+  2024,
+  202650,
+  999999
+)
+
+seed_sensitivity <- data.frame(
+  seed = seeds,
+  p_value_raw = NA_real_,
+  mcse = NA_real_,
+  exceedances = NA_integer_
+)
+
+for (j in seq_along(seeds)) {
+  
+  set.seed(seeds[j])
+
+  # Generate bootstrap samples
+  x_star <- matrix(
+    rpois(M * n, lambda = lambda_hat),
+    nrow = M,
+    ncol = n
+  )
+  
+  # Bootstrap means
+  means_star <- rowMeans(x_star)
+  
+  # Bootstrap variances
+  variances_star <- (
+    rowSums(x_star^2) -
+      n * means_star^2
+  ) / (n - 1)
+  
+  # Bootstrap dispersion ratios
+  phi_star <- ifelse(
+    means_star == 0,
+    0,
+    variances_star / means_star
+  )
+  
+  # Count upper-tail exceedances
+  exceedances <- sum(
+    phi_star >= phi_obs
+  )
+
+  # Monte Carlo p-value raw
+  p_hat_seed <- exceedances / M
+  
+  seed_sensitivity$p_value_raw[j] <- p_hat_seed
+  seed_sensitivity$mcse[j] <-
+    sqrt(p_hat_seed * (1 - p_hat_seed) / M)
+  seed_sensitivity$exceedances[j] <-
+    exceedances
+}
+
+print(seed_sensitivity)
+```
+
+### 61. Seed sensitivity visualisation
+
+```{r}
+p_seed <- ggplot(
+  seed_sensitivity,
+  aes(
+    x = factor(seed),
+    y = exceedances
+  )
+) +
+  geom_col(
+    fill = cb_blue,
+    alpha = 0.85,
+    width = 0.55
+  ) +
+  geom_text(
+    aes(
+      label = paste0(
+        exceedances, " / ", format(M, big.mark = ","),
+        "\n(p = ", format(p_value_raw, scientific = TRUE), ")"
+      )
+    ),
+    vjust = -0.35,
+    size = 3.8
+  ) +
+  scale_y_continuous(
+    breaks = c(0, 1),
+    limits = c(0, 1.35)
+  ) +
+  labs(
+    title = "Sensitivity of the Monte Carlo Estimate to Random Seed",
+    subtitle = paste0(
+      "M = ", format(M, big.mark = ","),
+      "; estimates differ by at most one observed exceedance (1/M = 1e-5)"
+    ),
+    x = "Random seed",
+    y = "Number of exceedances (B)"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(p_seed)
+```
+
+```{r}
+seed_p_df <- seed_sensitivity %>%
+  mutate(
+    p_scaled = p_value_raw * 1e5,
+    p_label = ifelse(
+      p_value_raw == 0,
+      "0",
+      format(p_value_raw, scientific = TRUE)
+    )
+  )
+
+p_seed <- ggplot(
+  seed_p_df,
+  aes(
+    x = factor(seed),
+    y = p_scaled
+  )
+) +
+  geom_col(
+    data = subset(seed_p_df, p_scaled > 0),
+    fill = cb_blue,
+    alpha = 0.85,
+    width = 0.55
+  ) +
+  geom_point(
+    color = cb_blue,
+    size = 3.5
+  ) +
+  geom_text(
+    aes(
+      y = p_scaled + 0.08,
+      label = p_label
+    ),
+    size = 3.8
+  ) +
+  scale_y_continuous(
+    limits = c(0, 1.3),
+    breaks = c(0, 0.5, 1.0),
+    labels = c("0", "0.5", "1.0")
+  ) +
+  labs(
+    title = "Sensitivity of the Monte Carlo Estimate to Random Seed",
+    subtitle = paste0(
+      "M = ", format(M, big.mark = ","),
+      "; estimates differ by at most one observed exceedance"
+    ),
+    x = "Random seed",
+    y = "Raw Monte Carlo p-value (× 10⁻⁵)"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(p_seed)
+```
+
+```{r}
+seed_mcse_df <- seed_sensitivity %>%
+  mutate(
+    mcse_scaled = mcse * 1e5,
+    mcse_label = ifelse(
+      mcse == 0,
+      "0",
+      format(mcse, digits = 3, scientific = TRUE)
+    )
+  )
+
+p_mcse <- ggplot(
+  seed_mcse_df,
+  aes(
+    x = factor(seed),
+    y = mcse_scaled
+  )
+) +
+  geom_col(
+    data = subset(seed_mcse_df, mcse_scaled > 0),
+    fill = cb_orange,
+    alpha = 0.85,
+    width = 0.5
+  ) +
+  geom_point(
+    color = cb_orange,
+    size = 3.5
+  ) +
+  geom_text(
+    aes(
+      y = mcse_scaled + 0.08,
+      label = mcse_label
+    ),
+    size = 3.8
+  ) +
+  scale_y_continuous(
+    limits = c(0, 1.3),
+    breaks = c(0, 0.5, 1.0),
+    labels = c("0", "0.5", "1.0")
+  ) +
+  labs(
+    title = "Monte Carlo Standard Error (MCSE) Across Random Seeds",
+    subtitle = paste0(
+      "M = ", format(M, big.mark = ","),
+      "; plug-in MCSE = sqrt(p_hat * (1 - p_hat) / M)"
+    ),
+    x = "Random seed",
+    y = "Monte Carlo standard error (× 10⁻⁵)"
+  ) +
+  theme_minimal(base_size = 13)
+
+show_plot(p_mcse)
+```
+
+#### Interpretation of seed sensitivity
+
+The seed-sensitivity experiment produces either zero or one exceedance among $100{,}000$ bootstrap replications.
+
+Consequently, the raw Monte Carlo estimate varies between
+
+$$
+0
+$$
+
+and
+
+$$
+10^{-5}.
+$$
+
+This variation is not evidence that the statistical conclusion is unstable. Rather, it illustrates the finite resolution of Monte Carlo estimation when the true tail probability is extremely small.
+
+All tested seeds produce a p-value far below
+
+$$
+\alpha=0.05.
+$$
+
+Therefore, the inferential decision is stable across the tested random seeds:
+
+$$
+\boxed{\text{Reject }H_0.}
+$$
+
+The important lesson is that increasing $M$ improves the numerical resolution of the estimated tail probability, while the random seed determines which particular pseudorandom realization is obtained.
+
+## Part XIII — Interpretation of the Monte Carlo Method
+
+### 62. Bootstrap p-value versus exact p-value
+
+The ideal p-value is
+
+$$
+p
+=
+P_{H_0}
+(
+\hat{\phi}\geq\hat{\phi}_{obs}
+).
+$$
+
+An exact p-value would require the exact finite-sample distribution of
+
+$$
+\frac{S^2}{\bar X}
+$$
+
+under the null model.
+
+That distribution is difficult to derive analytically.
+
+The parametric bootstrap instead estimates the probability using simulated
+samples from
+
+$$
+\operatorname{Poisson}(\hat{\lambda}).
+$$
+
+Therefore there are two important sources of approximation:
+
+#### 1. Parameter estimation
+
+The unknown $\lambda$ is replaced by
+
+$$
+\hat{\lambda}=2.55.
+$$
+
+#### 2. Monte Carlo approximation
+
+The probability is estimated from a finite number $M$ of simulations.
+
+Thus the reported value is a **Monte Carlo parametric-bootstrap p-value**,
+not an exact analytical p-value.
+
+## Part XIV — Alternative Dispersion Directions
+
+### 63. What if the data were underdispersed?
+
+The current alternative is
+
+$$
+H_1:\sigma^2>\mu.
+$$
+
+Therefore, large values of
+
+$$
+\hat{\phi}
+=
+\frac{S^2}{\bar X}
+$$
+
+are evidence against $H_0$.
+
+If instead
+
+$$
+\sigma^2<\mu,
+$$
+
+then
+
+$$
+\phi<1.
+$$
+
+The evidence would lie in the lower tail of the null distribution.
+
+The corresponding lower-tail probability would be
+
+$$
+P_{H_0}
+(
+\hat{\phi}\leq\hat{\phi}_{obs}
+).
+$$
+
+A two-sided test would need to define carefully what constitutes equally
+extreme departures from the null value $1$, because the distribution of
+the ratio statistic is not generally symmetric around $1$.
+
+Therefore, we should not automatically use
+
+$$
+2\times p_{one-sided}
+$$
+
+without establishing an appropriate two-sided test construction.
+
+## Part XV — Limitations
+
+### 64. Limitations of the test
+
+#### 1. Mean-variance equality is not a complete characterization of Poisson
+
+The condition
+
+$$
+E[X]=\operatorname{Var}(X)
+$$
+
+is necessary for a Poisson model but is not, by itself, sufficient to
+prove that the entire distribution is Poisson.
+
+Therefore, this test primarily investigates the Poisson
+mean-variance relationship.
+
+---
+
+#### 2. The test focuses on dispersion
+
+The statistic
+
+$$
+\frac{S^2}{\bar X}
+$$
+
+does not directly test every aspect of the distribution.
+
+Other discrepancies could occur in:
+
+- skewness,
+- tail probabilities,
+- probability of zero,
+- higher moments,
+- or overall distributional shape.
+
+---
+
+#### 3. Independence assumption
+
+The method assumes
+
+$$
+X_1,\ldots,X_n
+$$
+
+are independent.
+
+Dependence between cars could invalidate the bootstrap null distribution.
+
+---
+
+#### 4. Homogeneous Poisson rate
+
+The model assumes one common parameter
+
+$$
+\lambda
+$$
+
+for all cars.
+
+If different cars have different underlying rates, heterogeneity can
+produce apparent overdispersion.
+
+---
+
+#### 5. Small original sample size
+
+The original dataset contains only
+
+$$
+n=20
+$$
+
+cars.
+
+Therefore, the observed dispersion statistic can be highly variable.
+
+The bootstrap preserves this small sample size rather than replacing it
+with a larger one.
+
+---
+
+#### 6. Estimated null parameter
+
+The bootstrap uses
+
+$$
+\hat{\lambda}=2.55
+$$
+
+instead of the unknown true $\lambda$.
+
+Thus the procedure is a parametric bootstrap approximation rather than
+an exact finite-sample test.
+
+---
+
+#### 7. Monte Carlo error
+
+The p-value is estimated using finite $M$.
+
+Its Monte Carlo standard error is approximately
+
+$$
+\sqrt{
+\frac{\hat p(1-\hat p)}{M}
+}.
+$$
+
+Increasing $M$ reduces this error at the rate
+
+$$
+M^{-1/2}.
+$$
+
+```{r}
+# ============================================================
+# FINAL DIAGNOSTIC REPORT
+# ============================================================
+
+p_upper_95 <- if (B == 0) {
+  1 - 0.05^(1 / M)
+} else {
+  NA_real_
+}
+
+final_report <- data.frame(
+  sample_size = n,
+  sample_mean = mean(x),
+  sample_variance = var(x),
+  observed_ratio = phi_obs,
+  fitted_lambda = lambda_hat,
+  bootstrap_M = M,
+  bootstrap_exceedances = B,
+  monte_carlo_p_value_raw = p_value_raw,
+  monte_carlo_resolution = 1 / M,
+  monte_carlo_upper_95 = p_upper_95,
+  alpha = alpha,
+  decision = decision
+)
+
+print(final_report)
+```
+
+## Part XVII — Final Statistical Interpretation
+
+### 65. Final Statistical Conclusion
+
+The observed data consist of $n=20$ paint-defect counts.
+
+The sample statistics are
+
+$$
+\bar{x}=2.55
+$$
+
+and
+
+$$
+s^2=9.839474.
+$$
+
+Therefore, the observed variance-to-mean dispersion ratio is
+
+$$
+\hat{\phi}_{\mathrm{obs}}
+=
+\frac{s^2}{\bar{x}}
+=
+\frac{9.839474}{2.55}
+\approx3.8586.
+$$
+
+Under the Poisson model,
+
+$$
+E[X]=\operatorname{Var}(X)=\lambda,
+$$
+
+so the population dispersion ratio is
+
+$$
+\phi=1.
+$$
+
+The null hypothesis is therefore
+
+$$
+H_0:\phi=1,
+$$
+
+with the overdispersion alternative
+
+$$
+H_1:\phi>1.
+$$
+
+The Poisson parameter was estimated by maximum likelihood:
+
+$$
+\hat{\lambda}_{MLE}
+=
+\bar{x}
+=
+2.55.
+$$
+
+We then generated
+
+$$
+M=100000
+$$
+
+independent bootstrap samples, each containing
+
+$$
+n=20
+$$
+
+observations from the fitted null model
+
+$$
+X_i^*\overset{iid}{\sim}\operatorname{Poisson}(2.55).
+$$
+
+For every bootstrap sample we calculated
+
+$$
+\hat{\phi}_b^*
+=
+\frac{S_b^{*2}}{\bar X_b^*}.
+$$
+
+None of the $100000$ bootstrap dispersion statistics was at least as large as the observed statistic:
+
+$$
+B=0.
+$$
+
+Thus the raw Monte Carlo tail estimate is
+
+$$
+\hat p_{\mathrm{MC}}
+=
+\frac{B}{M}
+=
+0.
+$$
+
+This should not be interpreted as an exact p-value of zero. Rather, it means that no exceedances were observed in $100000$ Monte Carlo replications. The simulation has empirical tail resolution
+
+$$
+\frac1M=10^{-5}.
+$$
+
+Therefore, the observed statistic is extremely far into the upper tail of the fitted Poisson bootstrap distribution.
+
+At the significance level
+
+$$
+\alpha=0.05,
+$$
+
+we reject the null hypothesis.
+
+$$
+\boxed{\text{Reject }H_0.}
+$$
+
+There is strong statistical evidence that the observed data exhibit overdispersion relative to the fitted Poisson mean-variance relationship.
+
+However, this conclusion should be interpreted carefully. Rejection of $H_0$ does not prove that the data come from a particular alternative distribution, nor does it identify the cause of the overdispersion. Possible causes include heterogeneity between cars, dependence, clustering, or another data-generating mechanism.
+
+Furthermore, the present statistic specifically tests the mean-variance relationship. Equality of the population mean and variance alone is not sufficient to characterize the entire Poisson distribution.
+
+Therefore, the most precise conclusion is:
+
+$$
+\boxed{
+\text{The observed dispersion is highly inconsistent with the fitted Poisson
+mean-variance relationship.}
+}
+$$
+
+under the assumptions of the statistical model and the parametric-bootstrap procedure.
+
+#### Important interpretation
+
+If $H_0$ is rejected, the appropriate conclusion is:
+
+> There is statistically significant evidence that the observed
+> mean-variance relationship is more dispersed than expected under the
+> fitted Poisson model.
+
+We should **not** say:
+
+> The probability that the Poisson model is true is zero.
+
+Nor should we say:
+
+> The data are definitely not Poisson.
+
+The test specifically provides evidence against the Poisson
+mean-variance relationship under the assumptions of the model and
+bootstrap procedure.
+
+The test also does not identify the cause of overdispersion.
+
+```{r}
+cat("\n============================================\n")
+cat("FINAL STATISTICAL CONCLUSION\n")
+cat("============================================\n\n")
+
+cat(
+  "Observed sample mean:          ",
+  round(mean(x), 6), "\n"
+)
+
+cat(
+  "Observed sample variance:      ",
+  round(var(x), 6), "\n"
+)
+
+cat(
+  "Observed dispersion ratio:     ",
+  round(phi_obs, 6), "\n"
+)
+
+cat(
+  "Fitted Poisson lambda:         ",
+  round(lambda_hat, 6), "\n"
+)
+
+cat(
+  "Bootstrap replications M:      ",
+  M, "\n"
+)
+
+cat(
+  "Bootstrap exceedances:         ",
+  B, "\n"
+)
+
+cat(
+  "Raw Monte Carlo p-value:       ",
+  signif(p_value_raw, 6), "\n"
+)
+
+cat(
+  "Monte Carlo resolution 1/M:    ",
+  signif(1 / M, 6), "\n"
+)
+
+if (B == 0) {
+  cat(
+    "One-sided 95% upper bound:     ",
+    signif(p_upper_95, 6), "\n"
+  )
+}
+
+cat(
+  "Significance level alpha:      ",
+  alpha, "\n\n"
+)
+
+if (p_value_raw < alpha) {
+
+  cat(
+    "DECISION: Reject H0.\n\n",
+    "There is statistically significant evidence of overdispersion\n",
+    "relative to the fitted Poisson null model.\n"
+  )
+
+} else {
+
+  cat(
+    "DECISION: Fail to reject H0.\n\n",
+    "There is insufficient statistical evidence of overdispersion\n",
+    "relative to the fitted Poisson null model.\n"
+  )
+
+}
+```
+
