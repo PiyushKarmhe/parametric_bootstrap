@@ -82,6 +82,44 @@ Large values provide evidence for overdispersion, so this is an upper-tailed tes
 
 <div align="center">
 
+**Observed data**<br/>
+$\downarrow$<br/>
+**Descriptive statistics**<br/>
+$n = 20 \quad \cdot \quad \bar{x} = 2.55 \quad \cdot \quad s^2 = 9.839474$<br/>
+$\downarrow$<br/>
+**Observed ratio**<br/>
+$\hat{\phi}_{\text{obs}} = \dfrac{S^2}{\bar{X}} = 3.858617$<br/>
+$\downarrow$<br/>
+**Null model**<br/>
+$X_i \overset{\text{iid}}{\sim} \operatorname{Poisson}(\lambda)$<br/>
+$\downarrow$<br/>
+**Maximum likelihood estimation**<br/>
+$\hat{\lambda} = \bar{X} = 2.55$<br/>
+$\downarrow$<br/>
+**Parametric bootstrap**<br/>
+Generate $M = 100{,}000$ samples of size $n = 20$ from $\operatorname{Poisson}(2.55)$<br/>
+$\downarrow$<br/>
+**For each bootstrap sample**<br/>
+Calculate $\bar{X}^*$, $S^{*2}$, and $\hat{\phi}^* = \dfrac{S^{*2}}{\bar{X}^*}$<br/>
+$\downarrow$<br/>
+**Empirical null distribution**<br/>
+$\downarrow$<br/>
+**Count exceedances**<br/>
+$\hat{\phi}^* \geq \hat{\phi}_{\text{obs}}$<br/>
+$\downarrow$<br/>
+**Monte Carlo p-value**<br/>
+$\hat{p} = \dfrac{B}{M}$<br/>
+$\downarrow$<br/>
+**Compare with significance level**<br/>
+$\alpha = 0.05$<br/>
+$\downarrow$<br/>
+**Decision**<br/>
+Reject / fail to reject $H_0$<br/>
+$\downarrow$<br/>
+**Interpretation + uncertainty + diagnostics + sensitivity + limitations**
+
+</div>
+
 ## 4. Repository contents
 
 ```text
