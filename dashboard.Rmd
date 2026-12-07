@@ -1,0 +1,1352 @@
+---
+title: "Parametric Bootstrap for Goodness of Fit"
+output:
+  flexdashboard::flex_dashboard:
+    orientation: rows
+    vertical_layout: scroll
+    mathjax: null
+    pandoc_args: ["--mathml"]
+    md_extensions: -tex_math_dollars
+    theme:
+      version: 4
+      bg: "#F3F5F8"
+      fg: "#1B2635"
+      primary: "#0072B2"
+      navbar-bg: "#12263F"
+runtime: shiny
+---
+
+```{r setup, include=FALSE}
+# =====================================================================
+# Parametric Bootstrap for Goodness of Fit - interactive dashboard
+# Project 202650 | Piyush Karmhe and Prasiddhi Singh
+#
+# HOW TO RUN (needs a live R session because the controls re-run R code):
+#   RStudio : open this file and click "Run Document"
+#   Console : rmarkdown::run("dashboard.Rmd")
+#
+# One-time package install (the first line is only needed if missing):
+#   install.packages(c("flexdashboard", "shiny", "plotly"))
+# =====================================================================
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# Install anything that is missing (same approach as the notebook).
+for (pkg in c("shiny", "flexdashboard", "plotly")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    repos <- getOption("repos")
+    if (is.null(repos) || isTRUE(repos[["CRAN"]] == "@CRAN@")) {
+      repos <- c(CRAN = "https://cloud.r-project.org")
+    }
+    install.packages(pkg, repos = repos)
+  }
+}
+library(shiny)
+library(flexdashboard)
+library(plotly)
+
+# ---------------------------------------------------------------------
+# Project constants (taken from Parametric_Bootstrap.Rmd)
+# ---------------------------------------------------------------------
+ORIGINAL_X   <- c(0, 10, 1, 1, 1, 2, 1, 4, 11, 0, 5, 2, 5, 2, 0, 2, 0, 1, 3, 0)
+M_DEFAULT    <- 100000
+SEED_DEFAULT <- 202650
+ALPHA_DEFAULT <- 0.05
+SEEDS_DEFAULT <- c(1, 42, 2024, 202650, 999999)
+M_MIN <- 1000
+M_MAX <- 500000
+
+pal <- list(
+  blue = "#0072B2", orange = "#E69F00", red = "#D55E00",
+  green = "#009E73", purple = "#CC79A7",
+  ink = "#12263F", slate = "#5B6B7F", grid = "#E3E8EF", hair = "#CBD3DD"
+)
+FONT_BODY <- "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+FONT_HEAD <- "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif"
+
+PHI_HAT <- "\u03c6\u0302"   # phi with circumflex
+PHI_STAR <- "\u03c6\u0302*"
+LAM_HAT <- "\u03bb\u0302"
+
+# Serve the project folder so the report tab can show the rendered notebook.
+addResourcePath("project_files", normalizePath("."))
+
+# ---------------------------------------------------------------------
+# Input parsing and validation
+# ---------------------------------------------------------------------
+parse_counts <- function(txt) {
+  txt <- if (is.null(txt)) "" else txt
+  parts <- unlist(strsplit(trimws(txt), "[,;[:space:]]+"))
+  parts <- parts[nzchar(parts)]
+  if (length(parts) == 0) {
+    return(list(ok = FALSE, msg = "Enter at least 2 counts, separated by commas or spaces."))
+  }
+  vals <- suppressWarnings(as.numeric(parts))
+  if (anyNA(vals)) {
+    bad <- parts[which(is.na(vals))[1]]
+    return(list(ok = FALSE, msg = sprintf("\"%s\" is not a number.", bad)))
+  }
+  if (any(!is.finite(vals))) return(list(ok = FALSE, msg = "Counts must be finite."))
+  if (any(vals < 0)) return(list(ok = FALSE, msg = "Counts cannot be negative."))
+  if (any(vals != floor(vals))) return(list(ok = FALSE, msg = "Counts must be whole numbers."))
+  if (length(vals) < 2) return(list(ok = FALSE, msg = "At least 2 counts are needed to compute a variance."))
+  if (length(vals) > 5000) return(list(ok = FALSE, msg = "Use at most 5,000 counts."))
+  if (max(vals) > 1e6) return(list(ok = FALSE, msg = "Counts above 1,000,000 are not supported."))
+  if (sum(vals) == 0) {
+    return(list(ok = FALSE, msg = "All counts are zero: the mean is 0, so the ratio is undefined."))
+  }
+  list(ok = TRUE, x = vals, msg = "")
+}
+
+parse_seeds <- function(txt) {
+  parts <- unlist(strsplit(trimws(if (is.null(txt)) "" else txt), "[,;[:space:]]+"))
+  parts <- parts[nzchar(parts)]
+  vals <- suppressWarnings(as.numeric(parts))
+  if (length(vals) == 0 || anyNA(vals) || any(vals != floor(vals)) ||
+      any(abs(vals) > 2147483647)) {
+    return(list(ok = FALSE, msg = "Seeds must be whole numbers separated by commas."))
+  }
+  if (length(vals) > 10) return(list(ok = FALSE, msg = "Use at most 10 seeds."))
+  list(ok = TRUE, seeds = unique(vals))
+}
+
+parse_m_list <- function(txt) {
+  parts <- unlist(strsplit(trimws(if (is.null(txt)) "" else txt), "[,;[:space:]]+"))
+  parts <- parts[nzchar(parts)]
+  vals <- suppressWarnings(as.numeric(parts))
+  if (length(vals) == 0 || anyNA(vals) || any(vals != floor(vals)) || any(vals < 10) || any(vals > M_MAX)) {
+    return(list(ok = FALSE, msg = sprintf("Use whole numbers of M between 10 and %s, separated by commas.", fmt_int(M_MAX))))
+  }
+  vals <- sort(unique(vals))
+  if (length(vals) > 8) return(list(ok = FALSE, msg = "Use at most 8 values of M."))
+  list(ok = TRUE, m = vals)
+}
+
+# ---------------------------------------------------------------------
+# Statistics
+# ---------------------------------------------------------------------
+# phi = S^2 / Xbar written with integer-valued sums, so ties between the
+# observed and simulated ratios are decided exactly:
+#   phi = (n * sum(x^2) - sum(x)^2) / ((n - 1) * sum(x))
+phi_from_sums <- function(n, S1, S2) {
+  out <- numeric(length(S1))
+  nz <- S1 > 0
+  out[nz] <- (n * S2[nz] - S1[nz]^2) / ((n - 1) * S1[nz])
+  out   # all-zero samples get 0 by convention (see notebook, section 36)
+}
+
+# Linear-interpolation quantile on an already sorted vector (R type 7).
+qtile <- function(sorted, p) {
+  h <- (length(sorted) - 1) * p + 1
+  lo <- floor(h); hi <- ceiling(h)
+  sorted[lo] + (h - lo) * (sorted[hi] - sorted[lo])
+}
+
+# One-sided Clopper-Pearson upper bound for a binomial proportion.
+cp_upper <- function(B, M, conf = 0.95) {
+  ifelse(B >= M, 1, stats::qbeta(conf, B + 1, pmax(M - B, 1)))
+}
+
+# Parametric bootstrap. Draws are made one observation position at a time
+# (n calls of rpois(M)), which gives exactly the same random stream as the
+# notebook's matrix(rpois(M * n), nrow = M, ncol = n) while keeping memory low.
+sim_core <- function(x, M, seed, progress = NULL) {
+  t0 <- proc.time()[["elapsed"]]
+  n <- length(x)
+  lambda_hat <- mean(x)
+  S1o <- sum(x); S2o <- sum(x^2)
+  phi_obs <- (n * S2o - S1o^2) / ((n - 1) * S1o)
+
+  set.seed(seed)
+  S1 <- numeric(M); S2 <- numeric(M)
+  for (j in seq_len(n)) {
+    col <- as.numeric(stats::rpois(M, lambda = lambda_hat))
+    S1 <- S1 + col
+    S2 <- S2 + col * col
+    if (!is.null(progress)) progress(j / n)
+  }
+  phi <- phi_from_sums(n, S1, S2)
+  N <- M * n
+  pooled_mean <- sum(S1) / N
+
+  list(
+    x = x, n = n, xbar = lambda_hat, s2 = stats::var(x), lambda_hat = lambda_hat,
+    phi_obs = phi_obs, M = M, seed = seed,
+    phi = phi, phi_sorted = sort(phi),
+    B_ge = sum(phi >= phi_obs), B_gt = sum(phi > phi_obs),
+    mean_of_means = mean(S1) / n,
+    var_of_means = stats::var(S1 / n),
+    pooled_mean = pooled_mean,
+    pooled_var = (sum(S2) - N * pooled_mean^2) / (N - 1),
+    zero_mean = sum(S1 == 0),
+    nonfinite = sum(!is.finite(phi)),
+    elapsed = proc.time()[["elapsed"]] - t0
+  )
+}
+
+# Everything that depends only on alpha and the tail convention (cheap).
+infer <- function(core, alpha, tail) {
+  M <- core$M
+  B <- if (identical(tail, "gt")) core$B_gt else core$B_ge
+  p_raw <- B / M
+  ci_lo <- if (B == 0) 0 else stats::qbeta(0.025, B, M - B + 1)
+  ci_hi <- if (B >= M) 1 else stats::qbeta(0.975, B + 1, M - B)
+  c(core, list(
+    alpha = alpha, tail = tail, B = B, p_raw = p_raw,
+    p_plus1 = (B + 1) / (M + 1), resolution = 1 / M,
+    cp_upper = cp_upper(B, M, 0.95), ci_lo = ci_lo, ci_hi = ci_hi,
+    mcse = sqrt(p_raw * (1 - p_raw) / M),
+    crit = qtile(core$phi_sorted, 1 - alpha),
+    reject = p_raw < alpha,
+    phi_max = max(core$phi_sorted)
+  ))
+}
+
+# ---------------------------------------------------------------------
+# Number formatting
+# ---------------------------------------------------------------------
+fmt_int  <- function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+fmt_sci  <- function(x, d = 3) formatC(x, format = "e", digits = d)
+fmt_p    <- function(p) {
+  if (is.na(p)) return("NA")
+  if (p == 0) return("0")
+  if (p < 1e-3) return(fmt_sci(p, 2))
+  sprintf("%.4f", p)
+}
+fmt_num  <- function(x, d = 4) sprintf(paste0("%.", d, "f"), x)
+
+# ---------------------------------------------------------------------
+# HTML builders (all plain HTML, no JavaScript)
+# ---------------------------------------------------------------------
+kpi <- function(label, value, sub = NULL, cls = "") {
+  tags$div(class = paste("kpi", cls),
+    tags$div(class = "kpi-label", label),
+    tags$div(class = "kpi-value", value),
+    if (!is.null(sub)) tags$div(class = "kpi-sub", sub)
+  )
+}
+
+html_table <- function(df, class = "ledger") {
+  tags$table(class = class,
+    tags$thead(tags$tr(lapply(names(df), tags$th))),
+    tags$tbody(lapply(seq_len(nrow(df)), function(i) {
+      tags$tr(lapply(df[i, ], function(v) tags$td(HTML(as.character(v)))))
+    }))
+  )
+}
+
+hero_ui <- function(res) {
+  dmax <- max(res$phi_obs, qtile(res$phi_sorted, 0.999), 1.5) * 1.06
+  pos <- function(v) 100 * min(max(v / dmax, 0), 1)
+  q025 <- qtile(res$phi_sorted, 0.025); q975 <- qtile(res$phi_sorted, 0.975)
+  ticks <- pretty(c(0, dmax), n = 6)
+  ticks <- ticks[ticks <= dmax]
+  right_aligned <- pos(res$phi_obs) > 78
+
+  headline <- if (res$reject) {
+    sprintf("The counts are more dispersed than Poisson(%s) allows", fmt_num(res$lambda_hat, 2))
+  } else {
+    sprintf("The dispersion is compatible with Poisson(%s)", fmt_num(res$lambda_hat, 2))
+  }
+  detail <- sprintf(
+    "The observed variance-to-mean ratio is %s. In %s bootstrap samples of size %d drawn from the fitted Poisson model, %s ratios reached it (%s p-value %s, \u03b1 = %s).",
+    fmt_num(res$phi_obs, 3), fmt_int(res$M), res$n, fmt_int(res$B),
+    if (identical(res$tail, "gt")) "strict" else "one-sided", fmt_p(res$p_raw),
+    format(res$alpha))
+
+  tags$div(class = paste("hero", if (res$reject) "is-reject" else "is-keep"),
+    tags$div(class = "hero-text",
+      tags$span(class = "pill", if (res$reject) "Reject H\u2080" else "Do not reject H\u2080"),
+      tags$h1(headline),
+      tags$p(class = "hero-detail", detail),
+      tags$p(class = "hero-meta",
+        "Piyush Karmhe and Prasiddhi Singh. Project 202650, MSc Data Science for Economics and Health, University of Milan.")
+    ),
+    tags$div(class = "ruler", role = "img",
+      `aria-label` = sprintf("Observed ratio %s on a scale from 0 to %s; the middle 95%% of the bootstrap null lies between %s and %s.",
+                             fmt_num(res$phi_obs, 3), fmt_num(dmax, 2), fmt_num(q025, 2), fmt_num(q975, 2)),
+      tags$div(class = "ruler-track",
+        tags$div(class = "ruler-band", style = sprintf("left:%.2f%%;width:%.2f%%;", pos(q025), pos(q975) - pos(q025))),
+        tags$div(class = "ruler-one", style = sprintf("left:%.2f%%;", pos(1))),
+        tags$div(class = paste("ruler-obs", if (right_aligned) "flip" else ""),
+          style = sprintf("left:%.2f%%;", pos(res$phi_obs)),
+          tags$span(class = "ruler-obs-label", sprintf("observed %s", fmt_num(res$phi_obs, 3))))
+      ),
+      tags$div(class = "ruler-axis",
+        lapply(ticks, function(t) tags$span(style = sprintf("left:%.2f%%;", pos(t)), format(t)))),
+      tags$div(class = "ruler-legend",
+        tags$span(class = "swatch band"), "middle 95% of the bootstrap null",
+        tags$span(class = "swatch one"), "Poisson benchmark, ratio 1")
+    )
+  )
+}
+
+kpi_ui <- function(res) {
+  tags$div(class = "kpi-grid",
+    kpi(paste0("Observed ratio (", PHI_HAT, " obs)"), fmt_num(res$phi_obs, 4),
+        sprintf("s\u00b2 / x\u0304 = %s / %s", fmt_num(res$s2, 4), fmt_num(res$xbar, 2)), "lead"),
+    kpi("Raw Monte Carlo p-value", fmt_p(res$p_raw),
+        sprintf("B / M = %s / %s", fmt_int(res$B), fmt_int(res$M)),
+        paste("lead", if (res$reject) "is-reject" else "is-keep")),
+    kpi("Sample size n", res$n),
+    kpi(paste("Fitted", LAM_HAT, "= x\u0304"), fmt_num(res$lambda_hat, 4), "Poisson MLE"),
+    kpi("Sample variance s\u00b2", fmt_num(res$s2, 4)),
+    kpi("Exceedances B", fmt_int(res$B),
+        if (identical(res$tail, "gt")) "bootstrap ratios > observed" else "bootstrap ratios \u2265 observed"),
+    kpi("Resolution 1 / M", fmt_sci(res$resolution, 2), "smallest positive p-value"),
+    kpi("(B + 1) / (M + 1)", fmt_p(res$p_plus1), "never exactly zero"),
+    kpi("One-sided 95% upper bound", fmt_sci(res$cp_upper, 4), "Clopper\u2013Pearson on the exceedance probability"),
+    kpi(sprintf("Critical value (%s quantile)", format(1 - res$alpha)), fmt_num(res$crit, 4), "reject when observed exceeds it"),
+    kpi(paste("Largest simulated", PHI_STAR), fmt_num(res$phi_max, 4),
+        sprintf("observed minus largest: %s", fmt_num(res$phi_obs - res$phi_max, 4))),
+    kpi("Decision", if (res$reject) "Reject H\u2080" else "Do not reject H\u2080",
+        sprintf("p\u0302 %s \u03b1 = %s", if (res$reject) "<" else "\u2265", format(res$alpha)),
+        paste("decision", if (res$reject) "is-reject" else "is-keep"))
+  )
+}
+
+interp_ui <- function(res) {
+  M <- res$M; B <- res$B
+  rel <- if (identical(res$tail, "gt")) "strictly greater than" else "at least as large as"
+  paras <- list()
+  paras[[1]] <- tags$p(sprintf(
+    "Under the fitted null model, each of the %s bootstrap samples contains %d independent Poisson(%s) counts. Of the %s resulting ratios, %s were %s the observed ratio %s. The raw Monte Carlo p-value is therefore p\u0302 = B / M = %s.",
+    fmt_int(M), res$n, fmt_num(res$lambda_hat, 4), fmt_int(M), fmt_int(B), rel,
+    fmt_num(res$phi_obs, 4), fmt_p(res$p_raw)))
+
+  if (B == 0) {
+    paras[[2]] <- tags$p(HTML(sprintf(
+      "<strong>p\u0302 = 0 does not mean the true p-value is 0.</strong> It means no exceedance was observed in %s replications. The finest p-value this run can report is 1 / M = %s, and a one-sided 95%% Clopper\u2013Pearson bound puts the exceedance probability below %s. The largest simulated ratio was %s, just %s below the observed value.",
+      fmt_int(M), fmt_sci(res$resolution, 2), fmt_sci(res$cp_upper, 3),
+      fmt_num(res$phi_max, 4), fmt_num(res$phi_obs - res$phi_max, 4))))
+  } else {
+    paras[[2]] <- tags$p(sprintf(
+      "The Monte Carlo standard error is %s, and the exact two-sided 95%% Clopper\u2013Pearson interval for the exceedance probability is [%s, %s]. The finest p-value this run can report is 1 / M = %s.",
+      fmt_sci(res$mcse, 2), fmt_p(res$ci_lo), fmt_p(res$ci_hi), fmt_sci(res$resolution, 2)))
+  }
+
+  paras[[3]] <- tags$p(HTML(sprintf(
+    "<strong>Decision at \u03b1 = %s: %s.</strong> %s",
+    format(res$alpha), if (res$reject) "reject H\u2080" else "fail to reject H\u2080",
+    if (res$reject)
+      "There is statistically significant evidence that the variance is larger than the mean, relative to the fitted Poisson null."
+    else
+      "The data do not provide enough evidence of overdispersion. This does not prove the Poisson model is correct.")))
+
+  if (M < 10000) {
+    paras[[4]] <- tags$p(class = "note", sprintf(
+      "M = %s is below the 10,000 recommended in the notebook. The worst-case Monte Carlo standard error is 1 / (2\u221aM) = %s.",
+      fmt_int(M), fmt_num(1 / (2 * sqrt(M)), 4)))
+  }
+  paras[[length(paras) + 1]] <- tags$p(class = "note",
+    "Rejection does not identify the cause of the overdispersion (for example differences between cars, dependence or clustering), and it does not show the data are definitely not Poisson. Increasing M sharpens the simulation, not the information in the original sample.")
+  tags$div(class = "prose", paras)
+}
+
+data_ui <- function(res) {
+  x <- res$x
+  desc <- data.frame(
+    Quantity = c("Sample size n", "Mean", "Variance (n \u2212 1)", "Standard deviation",
+                 "Median", "Minimum, maximum", "Ratio s\u00b2 / x\u0304"),
+    Value = c(res$n, fmt_num(res$xbar, 4), fmt_num(res$s2, 4), fmt_num(stats::sd(x), 4),
+              format(stats::median(x)), sprintf("%s, %s", format(min(x)), format(max(x))),
+              fmt_num(res$phi_obs, 4)),
+    check.names = FALSE, stringsAsFactors = FALSE)
+  valid <- data.frame(
+    Check = c("Observations present", "Missing values", "Negative values", "Non-integer values"),
+    Result = c(res$n, sum(is.na(x)), sum(x < 0), sum(x != floor(x))),
+    Status = "Pass", check.names = FALSE, stringsAsFactors = FALSE)
+  tags$div(class = "data-panel",
+    tags$p(class = "vector", tags$strong("Counts used: "), paste(format(x), collapse = ", ")),
+    html_table(desc),
+    tags$p(class = "table-gap"),
+    html_table(valid),
+    tags$p(class = "note", "These checks are data-quality diagnostics, not hypothesis tests.")
+  )
+}
+
+# ---------------------------------------------------------------------
+# Plot helpers
+# ---------------------------------------------------------------------
+axis_style <- function(title, ...) {
+  list(title = list(text = title, font = list(size = 12)), gridcolor = pal$grid,
+       zeroline = FALSE, linecolor = pal$hair, ticks = "outside", tickcolor = pal$hair, ...)
+}
+
+pl_finish <- function(p, xt, yt, xr = NULL, yr = NULL, xtype = "linear", ytype = "linear") {
+  p <- layout(p,
+    xaxis = axis_style(xt, range = xr, type = xtype),
+    yaxis = axis_style(yt, range = yr, type = ytype),
+    font = list(family = FONT_BODY, size = 12, color = pal$ink),
+    paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)",
+    legend = list(orientation = "h", x = 0, y = -0.28, yanchor = "top", font = list(size = 11)),
+    margin = list(l = 64, r = 18, t = 8, b = 78),
+    hoverlabel = list(font = list(family = FONT_BODY)),
+    modebar = list(bgcolor = "rgba(255,255,255,0)", color = "#8A97A8", activecolor = pal$blue),
+    bargap = 0.04)
+  plotly::config(p, displaylogo = FALSE, responsive = TRUE, displayModeBar = "hover",
+    modeBarButtonsToRemove = c("lasso2d", "select2d", "autoScale2d", "toggleSpikelines"))
+}
+
+pl_vline <- function(p, v, ymax, name, color, dash = "solid", width = 2.2, y0 = 0) {
+  add_trace(p, x = c(v, v), y = c(y0, ymax), type = "scatter", mode = "lines",
+            name = name, line = list(color = color, width = width, dash = dash),
+            hoverinfo = "text", text = name, showlegend = TRUE)
+}
+
+bin_counts <- function(v, nb, lo = min(v), hi = max(v)) {
+  if (!(hi > lo)) hi <- lo + 1
+  br <- seq(lo, hi, length.out = nb + 1)
+  h <- graphics::hist(v, breaks = br, plot = FALSE, include.lowest = TRUE)
+  list(mid = h$mids, n = h$counts, w = br[2] - br[1])
+}
+
+hist_traces <- function(p, bins, phi_obs) {
+  ext <- bins$mid >= phi_obs
+  if (any(!ext)) {
+    p <- add_bars(p, x = bins$mid[!ext], y = bins$n[!ext], width = bins$w,
+                  name = "Bootstrap ratios below observed",
+                  marker = list(color = pal$blue, line = list(color = "white", width = 0.5)),
+                  opacity = 0.88, hovertemplate = "ratio %{x:.3f}<br>count %{y:,}<extra></extra>")
+  }
+  if (any(ext)) {
+    p <- add_bars(p, x = bins$mid[ext], y = bins$n[ext], width = bins$w,
+                  name = "Bootstrap ratios at or above observed",
+                  marker = list(color = pal$orange, line = list(color = "white", width = 0.5)),
+                  hovertemplate = "ratio %{x:.3f}<br>count %{y:,}<extra></extra>")
+  }
+  p
+}
+
+plot_hist <- function(res) {
+  bins <- bin_counts(res$phi, 80)
+  ymax <- max(bins$n) * 1.06
+  xmax <- max(res$phi_obs, max(bins$mid)) * 1.05
+  p <- plot_ly() |> hist_traces(bins, res$phi_obs) |>
+    pl_vline(1, ymax, "Poisson benchmark (ratio 1)", pal$green, "dash") |>
+    pl_vline(res$crit, ymax, sprintf("Critical value, %s quantile = %s", format(1 - res$alpha), fmt_num(res$crit, 3)),
+             pal$purple, "dot") |>
+    pl_vline(res$phi_obs, ymax, sprintf("Observed ratio = %s", fmt_num(res$phi_obs, 3)), pal$red)
+  pl_finish(p, "Bootstrap dispersion ratio", "Number of bootstrap samples", xr = c(0, xmax), yr = c(0, ymax))
+}
+
+plot_ecdf <- function(res) {
+  M <- res$M
+  probs <- seq(0, 1, length.out = min(2001, M))
+  q <- vapply(probs, function(pp) qtile(res$phi_sorted, pp), numeric(1))
+  xmax <- max(res$phi_obs, max(q)) * 1.05
+  p <- plot_ly() |>
+    add_trace(x = q, y = probs, type = "scatter", mode = "lines", line = list(color = pal$blue, width = 2.4, shape = "hv"),
+              name = "Empirical CDF", hovertemplate = "ratio %{x:.3f}<br>F = %{y:.4f}<extra></extra>") |>
+    add_trace(x = c(0, xmax), y = rep(1 - res$alpha, 2), type = "scatter", mode = "lines",
+              line = list(color = pal$purple, width = 1.6, dash = "dot"),
+              name = sprintf("1 \u2212 \u03b1 = %s", format(1 - res$alpha)), hoverinfo = "name") |>
+    pl_vline(res$phi_obs, 1.02, sprintf("Observed ratio = %s", fmt_num(res$phi_obs, 3)), pal$red, "dash")
+  pl_finish(p, "Bootstrap dispersion ratio", "Cumulative probability", xr = c(0, xmax), yr = c(0, 1.03))
+}
+
+plot_density <- function(res) {
+  d <- stats::density(res$phi, n = 512, from = 0, to = max(res$phi_sorted))
+  ymax <- max(d$y) * 1.08
+  xmax <- max(res$phi_obs, max(d$x)) * 1.05
+  p <- plot_ly() |>
+    add_trace(x = d$x, y = d$y, type = "scatter", mode = "lines", fill = "tozeroy",
+              fillcolor = "rgba(0,114,178,0.25)", line = list(color = pal$blue, width = 2),
+              name = "Bootstrap density", hovertemplate = "ratio %{x:.3f}<br>density %{y:.3f}<extra></extra>") |>
+    pl_vline(1, ymax, "Poisson benchmark (ratio 1)", pal$green, "dash") |>
+    pl_vline(res$phi_obs, ymax, sprintf("Observed ratio = %s", fmt_num(res$phi_obs, 3)), pal$red)
+  pl_finish(p, "Bootstrap dispersion ratio", "Density", xr = c(0, xmax), yr = c(0, ymax))
+}
+
+plot_tail <- function(res) {
+  cut <- qtile(res$phi_sorted, 0.99)
+  v <- res$phi[res$phi >= cut]
+  hi <- max(res$phi_max, res$phi_obs)
+  bins <- bin_counts(v, 40, lo = cut, hi = res$phi_max)
+  ymax <- max(bins$n) * 1.12
+  p <- plot_ly() |> hist_traces(bins, res$phi_obs) |>
+    pl_vline(res$phi_max, ymax, sprintf("Largest simulated = %s", fmt_num(res$phi_max, 3)), pal$slate, "dot", 1.8) |>
+    pl_vline(res$phi_obs, ymax, sprintf("Observed ratio = %s", fmt_num(res$phi_obs, 3)), pal$red, "solid")
+  pl_finish(p, "Bootstrap dispersion ratio (top 1% of the null)", "Number of bootstrap samples",
+            xr = c(cut - 0.03 * (hi - cut), hi + 0.04 * (hi - cut)), yr = c(0, ymax))
+}
+
+plot_loglik <- function(res) {
+  x <- res$x; n <- res$n; S <- sum(x); lam <- res$lambda_hat
+  grid <- seq(max(0.02, lam * 0.25), lam * 2, length.out = 300)
+  ll_fun <- function(l) -n * l + S * log(l) - sum(lgamma(x + 1))
+  ll <- vapply(grid, ll_fun, numeric(1))
+  llmax <- ll_fun(lam)
+  inside <- ll >= llmax - stats::qchisq(0.95, 1) / 2
+  yr <- range(ll); ypad <- diff(yr) * 0.06
+  p <- plot_ly() |>
+    add_trace(x = grid, y = ll, type = "scatter", mode = "lines", line = list(color = pal$ink, width = 2.4),
+              name = "Log-likelihood", hovertemplate = "\u03bb = %{x:.3f}<br>\u2113 = %{y:.2f}<extra></extra>") |>
+    add_trace(x = grid[inside], y = ll[inside], type = "scatter", mode = "lines", line = list(color = pal$orange, width = 5),
+              name = "Approximate 95% likelihood interval", hoverinfo = "skip") |>
+    pl_vline(lam, yr[2] + ypad, sprintf("MLE \u03bb\u0302 = %s", fmt_num(lam, 3)), pal$blue, "dash", 1.8, y0 = yr[1] - ypad) |>
+    add_trace(x = lam, y = llmax, type = "scatter", mode = "markers", marker = list(color = pal$blue, size = 9),
+              name = "Maximum", showlegend = FALSE, hoverinfo = "skip")
+  pl_finish(p, "\u03bb", "Log-likelihood", yr = c(yr[1] - ypad, yr[2] + ypad))
+}
+
+plot_counts <- function(res) {
+  x <- res$x; n <- res$n; lam <- res$lambda_hat
+  K <- min(max(x), 40)
+  vals <- 0:K
+  capped <- max(x) > K
+  obs <- vapply(vals, function(k) if (capped && k == K) sum(x >= k) else sum(x == k), numeric(1))
+  expd <- n * stats::dpois(vals, lam)
+  if (capped) expd[length(expd)] <- n * stats::ppois(K - 1, lam, lower.tail = FALSE)
+  labs <- as.character(vals); if (capped) labs[length(labs)] <- paste0(K, "+")
+  p <- plot_ly() |>
+    add_bars(x = labs, y = obs, name = "Observed cars", marker = list(color = pal$blue), opacity = 0.88,
+             hovertemplate = "defects %{x}<br>observed %{y}<extra></extra>") |>
+    add_trace(x = labs, y = expd, type = "scatter", mode = "lines+markers",
+              line = list(color = pal$orange, width = 2.4), marker = list(color = pal$orange, size = 7),
+              name = sprintf("Expected under Poisson(%s)", fmt_num(lam, 2)),
+              hovertemplate = "defects %{x}<br>expected %{y:.2f}<extra></extra>")
+  pl_finish(p, "Number of paint defects", "Number of cars", xtype = "category")
+}
+
+checkpoints <- function(M) {
+  lo <- min(100, M)
+  unique(round(exp(seq(log(lo), log(M), length.out = 220))))
+}
+
+plot_converge <- function(res) {
+  cp <- checkpoints(res$M)
+  ind <- if (identical(res$tail, "gt")) res$phi > res$phi_obs else res$phi >= res$phi_obs
+  cumB <- cumsum(ind)[cp]
+  phat <- cumB / cp
+  up <- cp_upper(cumB, cp, 0.95)
+  ymax <- max(res$alpha * 1.15, max(up) * 1.05)
+  p <- plot_ly() |>
+    add_trace(x = cp, y = up, type = "scatter", mode = "lines", line = list(color = pal$orange, width = 2, dash = "dash"),
+              name = "One-sided 95% upper bound", hovertemplate = "M = %{x:,}<br>upper bound %{y:.2e}<extra></extra>") |>
+    add_trace(x = cp, y = phat, type = "scatter", mode = "lines", line = list(color = pal$blue, width = 2.6),
+              name = "Cumulative p\u0302", hovertemplate = "M = %{x:,}<br>p\u0302 = %{y:.2e}<extra></extra>") |>
+    add_trace(x = range(cp), y = rep(res$alpha, 2), type = "scatter", mode = "lines",
+              line = list(color = pal$red, width = 1.6, dash = "dot"),
+              name = sprintf("\u03b1 = %s", format(res$alpha)), hoverinfo = "name")
+  pl_finish(p, "Bootstrap replications M (log scale)", "Estimated p-value", xtype = "log", yr = c(0, ymax))
+}
+
+plot_resolution <- function(res) {
+  cp <- checkpoints(res$M)
+  ind <- if (identical(res$tail, "gt")) res$phi > res$phi_obs else res$phi >= res$phi_obs
+  up <- cp_upper(cumsum(ind)[cp], cp, 0.95)
+  p <- plot_ly() |>
+    add_trace(x = cp, y = 1 / cp, type = "scatter", mode = "lines", line = list(color = pal$blue, width = 2.4),
+              name = "Resolution 1 / M", hovertemplate = "M = %{x:,}<br>1/M = %{y:.2e}<extra></extra>") |>
+    add_trace(x = cp, y = up, type = "scatter", mode = "lines", line = list(color = pal$orange, width = 2, dash = "dash"),
+              name = "One-sided 95% upper bound", hovertemplate = "M = %{x:,}<br>bound %{y:.2e}<extra></extra>") |>
+    add_trace(x = range(cp), y = rep(res$alpha, 2), type = "scatter", mode = "lines",
+              line = list(color = pal$red, width = 1.6, dash = "dot"),
+              name = sprintf("\u03b1 = %s", format(res$alpha)), hoverinfo = "name")
+  pl_finish(p, "Bootstrap replications M", "Probability", xtype = "log", ytype = "log")
+}
+
+plot_seeds <- function(tab, tail, alpha) {
+  B <- if (identical(tail, "gt")) tab$B_gt else tab$B_ge
+  M <- tab$M[1]
+  lab <- sprintf("%s / %s<br>p\u0302 = %s", fmt_int(B), fmt_int(M), vapply(B / M, fmt_p, ""))
+  up <- cp_upper(B, M, 0.95)
+  ymax <- max(1, max(B)) * 1.35
+  p <- plot_ly() |>
+    add_bars(x = as.character(tab$seed), y = B, name = "Exceedances B",
+             marker = list(color = pal$blue), opacity = 0.88, text = lab, textposition = "outside", cliponaxis = FALSE,
+             hovertemplate = paste0("seed %{x}<br>B = %{y}<br>95% upper bound ", fmt_sci(min(up), 2), " to ", fmt_sci(max(up), 2), "<extra></extra>"))
+  pl_finish(p, "Random seed", "Exceedances B", yr = c(0, ymax), xtype = "category")
+}
+
+quantile_ui <- function(res) {
+  s <- res$phi_sorted
+  df <- data.frame(
+    Quantity = c("Mean", "Median", "Standard deviation", "Minimum", "2.5% quantile", "25% quantile",
+                 "75% quantile", "97.5% quantile", sprintf("%s quantile (critical value)", format(1 - res$alpha)), "Maximum",
+                 "Observed ratio"),
+    Value = c(fmt_num(mean(s), 4), fmt_num(qtile(s, 0.5), 4), fmt_num(stats::sd(s), 4), fmt_num(min(s), 4),
+              fmt_num(qtile(s, 0.025), 4), fmt_num(qtile(s, 0.25), 4), fmt_num(qtile(s, 0.75), 4),
+              fmt_num(qtile(s, 0.975), 4), fmt_num(res$crit, 4), fmt_num(max(s), 4), fmt_num(res$phi_obs, 4)),
+    check.names = FALSE, stringsAsFactors = FALSE)
+  html_table(df)
+}
+
+diagnostics_ui <- function(res) {
+  M <- res$M; n <- res$n; lam <- res$lambda_hat
+  se_mean <- sqrt(lam / (n * M))
+  z <- (res$mean_of_means - lam) / se_mean
+  exp_zero <- M * exp(-n * lam)
+  mark <- function(ok) if (ok) "\u2713" else "\u2717"
+  df <- data.frame(
+    Check = c("Mean of bootstrap sample means", "Variance of bootstrap sample means",
+              "Pooled mean of all simulated counts", "Pooled variance of all simulated counts",
+              "All-zero samples (ratio set to 0)", "Undefined or infinite ratios"),
+    Theory = c(fmt_num(lam, 4), fmt_num(lam / n, 4), fmt_num(lam, 4), fmt_num(lam, 4),
+               sprintf("%s expected", fmt_sci(exp_zero, 2)), "0"),
+    Simulated = c(fmt_num(res$mean_of_means, 4), fmt_num(res$var_of_means, 4), fmt_num(res$pooled_mean, 4),
+                  fmt_num(res$pooled_var, 4), fmt_int(res$zero_mean), fmt_int(res$nonfinite)),
+    Verdict = c(sprintf("%s within %.1f standard errors", mark(abs(z) < 3), abs(z)),
+                sprintf("%s %.2f%% relative difference", mark(abs(res$var_of_means / (lam / n) - 1) < 0.05),
+                        100 * abs(res$var_of_means / (lam / n) - 1)),
+                sprintf("%s within %.1f standard errors", mark(abs((res$pooled_mean - lam) / se_mean) < 3),
+                        abs((res$pooled_mean - lam) / se_mean)),
+                sprintf("%s %.2f%% relative difference", mark(abs(res$pooled_var / lam - 1) < 0.05),
+                        100 * abs(res$pooled_var / lam - 1)),
+                mark(TRUE), mark(res$nonfinite == 0)),
+    check.names = FALSE, stringsAsFactors = FALSE)
+  tags$div(
+    html_table(df),
+    tags$p(class = "note", "Simulation diagnostics, not additional hypothesis tests. The simulated values should sit close to the Poisson theory for the fitted \u03bb\u0302.")
+  )
+}
+
+plot_mcheck <- function(tab, tail, alpha) {
+  B <- if (identical(tail, "gt")) tab$B_gt else tab$B_ge
+  M <- tab$M
+  phat <- B / M
+  up <- cp_upper(B, M, 0.95)
+  pos <- B > 0
+  p <- plot_ly() |>
+    add_trace(x = M, y = 1 / M, type = "scatter", mode = "lines+markers",
+              line = list(color = pal$blue, width = 2.4), marker = list(color = pal$blue, size = 8),
+              name = "Resolution 1 / M", hovertemplate = "M = %{x:,}<br>1/M = %{y:.2e}<extra></extra>") |>
+    add_trace(x = M, y = up, type = "scatter", mode = "lines+markers",
+              line = list(color = pal$orange, width = 2.4, dash = "dash"), marker = list(color = pal$orange, size = 8),
+              name = "One-sided 95% upper bound", hovertemplate = "M = %{x:,}<br>bound %{y:.2e}<extra></extra>") |>
+    add_trace(x = range(M), y = rep(alpha, 2), type = "scatter", mode = "lines",
+              line = list(color = pal$red, width = 1.6, dash = "dot"),
+              name = sprintf("\u03b1 = %s", format(alpha)), hoverinfo = "name")
+  if (any(pos)) {
+    p <- add_trace(p, x = M[pos], y = phat[pos], type = "scatter", mode = "markers",
+                   marker = list(color = pal$ink, size = 10, symbol = "diamond"),
+                   name = "Observed p\u0302 (shown when B > 0)",
+                   hovertemplate = "M = %{x:,}<br>p\u0302 = %{y:.2e}<extra></extra>")
+  }
+  pl_finish(p, "Bootstrap replications M (fresh run at each M)", "Probability", xtype = "log", ytype = "log")
+}
+
+mcheck_ui <- function(tab, tail, alpha) {
+  B <- if (identical(tail, "gt")) tab$B_gt else tab$B_ge
+  M <- tab$M
+  df <- data.frame(
+    fmt_int(M), fmt_int(B), vapply(B / M, fmt_p, ""), vapply((B + 1) / (M + 1), fmt_p, ""),
+    fmt_sci(cp_upper(B, M, 0.95), 2),
+    ifelse(B / M < alpha, "Reject H\u2080", "Do not reject H\u2080"),
+    sprintf("%.2f", tab$seconds), stringsAsFactors = FALSE)
+  names(df) <- c("M", "B", "p\u0302 = B / M", "(B+1)/(M+1)", "95% upper bound", "Decision", "Seconds")
+  tags$div(html_table(df),
+    tags$p(class = "note", "Each row is a new simulation with the current seed and data. The decision should stay the same once M is large enough that 1 / M is well below \u03b1."))
+}
+
+# ---------------------------------------------------------------------
+# Styling
+# ---------------------------------------------------------------------
+dash_css <- "
+:root {
+  --paper:#EDF1F6; --card:#FFFFFF; --ink:#12263F; --text:#1B2635; --muted:#5B6B7F; --hair:#DCE3EC;
+  --blue:#0072B2; --orange:#E69F00; --red:#D55E00; --green:#009E73; --radius:12px;
+  --shadow:0 1px 2px rgba(18,38,63,.06), 0 8px 22px rgba(18,38,63,.06);
+  --head: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+  --body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+html, body { background: var(--paper); }
+body { color: var(--text); font-family: var(--body); overflow-x: hidden; }
+.navbar { background-color: var(--ink) !important; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.navbar-brand, .navbar .navbar-nav > li > a { font-family: var(--head); letter-spacing: .01em; color: #E9EEF5 !important; }
+.navbar .navbar-nav > .active > a, .navbar .navbar-nav > li > a:hover { background: rgba(255,255,255,.10) !important; }
+.navbar .navbar-nav > .active > a { box-shadow: inset 0 -3px 0 var(--orange); }
+
+/* ---------- sidebar: opaque, fixed, always above the page ---------- */
+.section.sidebar { background: #FFFFFF !important; z-index: 1020 !important; border-right: 1px solid var(--hair);
+  box-shadow: 3px 0 14px rgba(18,38,63,.07); padding: 18px 18px 36px !important; }
+.section.sidebar h4 { font-family: var(--head); font-size: 15px; font-weight: 700; color: var(--ink); margin: 22px 0 10px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--hair); }
+.section.sidebar h4:first-child { margin-top: 0; }
+.section.sidebar label, .section.sidebar .control-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.section.sidebar .radio label, .section.sidebar .radio-inline { font-weight: 400; }
+.section.sidebar .form-control { border-radius: 8px; border-color: #B9C4D1; font-size: 14px; }
+.section.sidebar textarea.form-control { font-size: 13px; line-height: 1.45; }
+.section.sidebar .btn { width: 100%; border-radius: 8px; font-weight: 600; padding: 9px 12px; position: relative; }
+.section.sidebar .btn-primary { background: var(--blue); border-color: var(--blue); }
+.section.sidebar .btn-default, .section.sidebar .btn-secondary { border: 1px solid #B9C4D1; background: #fff; color: var(--ink); }
+.section.sidebar .btn + .btn { margin-top: 8px; }
+.side-msg { font-size: 12.5px; line-height: 1.45; margin: 6px 0 8px; }
+.side-msg.bad { color: #9B2C0A; font-weight: 600; }
+.side-msg.stale { color: #7A5200; background: #FFF6DD; border-left: 3px solid var(--orange); padding: 7px 9px; border-radius: 0 6px 6px 0; }
+.side-msg.fresh { color: var(--muted); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 6px; }
+.stat { background: #F4F7FB; border: 1px solid var(--hair); border-radius: 8px; padding: 7px 10px; }
+.stat span { display: block; font-size: 11.5px; color: var(--muted); }
+.stat strong { font-family: var(--head); font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+/* ---------- page canvas and cards ---------- */
+.dashboard-page-wrapper { padding: 20px 20px 28px 20px; box-sizing: border-box; min-width: 0; }
+.tab-content > .dashboard-page-wrapper:not(.active) { display: none !important; }
+.tab-content > .dashboard-page-wrapper.active { display: flex !important; }
+.dashboard-row { gap: 16px; min-width: 0; }
+.dashboard-column, .chart-wrapper { min-width: 0; }
+.dashboard-row > .chart-wrapper:not(:only-child), .dashboard-row > .dashboard-column:not(:only-child) { flex: 1 1 0 !important; min-width: 0 !important; }
+.dashboard-row > .chart-wrapper:only-child, .dashboard-row > .dashboard-column:only-child { flex: 1 1 100% !important; width: 100%; max-width: 100%; }
+.chart-wrapper, .nav-tabs-custom { background: var(--card); border: 1px solid var(--hair); border-radius: var(--radius);
+  box-shadow: var(--shadow); margin: 0 0 16px 0 !important; overflow: hidden; }
+.chart-title { font-family: var(--head); font-size: 15.5px; font-weight: 700; color: var(--ink); background: #FFFFFF;
+  border-bottom: 1px solid var(--hair); padding: 13px 18px 11px; }
+.chart-wrapper .chart-stage { padding: 14px 18px 16px; overflow: hidden; }
+.no-title.chart-wrapper, .chart-wrapper.no-title { border: 0; background: transparent; box-shadow: none; overflow: visible; }
+.no-title .chart-stage { padding: 0; overflow: visible; }
+
+/* Report page: rows are sized by their content, never by flexdashboard's default 460px */
+#section-report-hero, #section-report-kpi, #section-report-read, #section-report-theory, #section-report-notebook {
+  height: auto !important; min-height: 0 !important; flex: 0 0 auto !important; }
+#section-report-hero .chart-wrapper, #section-report-kpi .chart-wrapper, #section-report-read .chart-wrapper,
+#section-report-theory .chart-wrapper, #section-report-notebook .chart-wrapper,
+#section-report-hero .chart-stage, #section-report-kpi .chart-stage, #section-report-read .chart-stage,
+#section-report-theory .chart-stage, #section-report-notebook .chart-stage { height: auto !important; }
+#section-report-read .dashboard-column { flex: 1 1 0 !important; }
+#section-report-hero .chart-shim, #section-report-kpi .chart-shim, #section-report-read .chart-shim,
+#section-report-theory .chart-shim, #section-report-notebook .chart-shim, #section-report-diag .chart-shim {
+  position: static !important; height: auto !important; width: auto !important; overflow: visible !important; }
+#section-report-hero .chart-stage, #section-report-kpi .chart-stage, #section-report-notebook .chart-stage, #section-report-theory .chart-stage { overflow: visible !important; }
+#section-report-diag { height: auto !important; flex: 0 0 auto !important; }
+#section-report-diag .chart-wrapper, #section-report-diag .chart-stage { height: auto !important; }
+
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 36px; align-items: center;
+  background: linear-gradient(120deg, #12263F 0%, #1C3F66 100%); color: #E8EEF6; border-radius: 16px; padding: 30px 34px;
+  box-shadow: var(--shadow); border-left: 8px solid #56B4E9; }
+.hero.is-reject { border-left-color: var(--orange); }
+.pill { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+  background: #56B4E9; color: #0B2036; }
+.is-reject .pill { background: var(--orange); }
+.hero h1 { font-family: var(--head); font-size: clamp(22px, 2.4vw, 31px); line-height: 1.25; color: #FFFFFF; margin: 0 0 12px; font-weight: 700; }
+.hero-detail { font-size: 15px; line-height: 1.6; color: #D3DCE8; margin: 0 0 12px; max-width: 62ch; }
+.hero-meta { font-size: 12.5px; color: #9DB0C6; margin: 0; }
+.ruler { padding: 38px 6px 0; }
+.ruler-track { position: relative; height: 20px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.20); border-radius: 4px; }
+.ruler-band { position: absolute; top: 0; bottom: 0; background: rgba(86,180,233,.60); }
+.ruler-one { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px dashed #5FD4B0; }
+.ruler-obs { position: absolute; top: -12px; bottom: -12px; width: 0; border-left: 3px solid #FFB454; }
+.ruler-obs-label { position: absolute; bottom: 100%; left: 6px; margin-bottom: 3px; white-space: nowrap; font-size: 13px; font-weight: 700; color: #FFC978; }
+.ruler-obs.flip .ruler-obs-label { left: auto; right: 6px; }
+.ruler-axis { position: relative; height: 22px; margin-top: 10px; font-size: 11.5px; color: #A9B9CC; }
+.ruler-axis span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.ruler-legend { font-size: 12px; color: #A9B9CC; margin-top: 6px; line-height: 1.8; }
+.swatch { display: inline-block; width: 22px; height: 9px; margin: 0 6px 0 0; vertical-align: middle; }
+.swatch.band { background: rgba(86,180,233,.60); border: 1px solid rgba(255,255,255,.25); }
+.swatch.one { height: 0; border-top: 2px dashed #5FD4B0; }
+.ruler-legend .swatch:not(:first-child) { margin-left: 16px; }
+
+/* ---------- KPIs ---------- */
+.kpi-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 14px; }
+.kpi { grid-column: span 2; background: var(--card); border: 1px solid var(--hair); border-radius: var(--radius); box-shadow: var(--shadow); padding: 13px 16px 14px; min-width: 0; }
+.kpi-label { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.kpi-value { font-family: var(--head); font-size: 25px; font-weight: 700; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+.kpi.lead { grid-column: span 5; border-top: 5px solid var(--blue); }
+.kpi.lead .kpi-value { font-size: 42px; line-height: 1.1; }
+.kpi.lead.is-reject, .kpi.decision.is-reject { border-top-color: var(--red); }
+.kpi.decision { border-left: 5px solid var(--blue); }
+.kpi.decision.is-reject { border-left-color: var(--red); }
+.kpi.decision .kpi-value { font-size: 21px; }
+
+/* ---------- text, tables, theory ---------- */
+.prose p { font-size: 14.5px; line-height: 1.65; max-width: 80ch; margin: 0 0 12px; }
+.prose .note, .note { font-size: 13px; color: var(--muted); }
+.prose p:last-child { margin-bottom: 0; }
+table.ledger { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+table.ledger th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--hair); padding: 7px 8px; font-size: 12.5px; }
+table.ledger td { padding: 7px 8px; border-bottom: 1px solid #E8ECF1; vertical-align: top; }
+table.ledger td.nw, table.ledger td:nth-child(n+2) { white-space: nowrap; }
+table.ledger td:not(:first-child) { text-align: right; }
+table.ledger td:last-child:not(:first-child) { text-align: left; }
+.data-panel .vector { font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; margin: 0 0 12px; }
+.table-gap { margin: 10px 0 0; }
+.wait { color: var(--muted); font-size: 14px; padding: 12px 4px; }
+iframe.notebook { width: 100%; height: 760px; border: 1px solid var(--hair); border-radius: 8px; background: #fff; display: block; }
+details.theory { border-top: 1px solid var(--hair); padding: 2px 0 4px; }
+details.theory:first-of-type { border-top: 0; }
+details.theory > summary { cursor: pointer; list-style: none; font-family: var(--head); font-weight: 700; font-size: 16px; color: var(--ink);
+  padding: 12px 2px; display: flex; align-items: center; gap: 10px; }
+details.theory > summary::-webkit-details-marker { display: none; }
+details.theory > summary::before { content: '\\25B8'; color: var(--blue); font-size: 14px; transition: transform .15s; }
+details.theory[open] > summary::before { transform: rotate(90deg); }
+details.theory > *:not(summary) { margin-left: 24px; margin-right: 8px; }
+details.theory h5.th { font-family: var(--head); font-size: 15px; font-weight: 700; color: var(--ink); margin: 14px 8px 6px 24px; }
+details.theory p, details.theory li { font-size: 14.5px; line-height: 1.65; max-width: 84ch; }
+details.theory math { font-size: 1.05em; }
+
+/* ---------- loading states ---------- */
+@keyframes busyslide { 0% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
+@keyframes busyfade { to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+body:has(.shiny-progress-notification)::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 4px; z-index: 3000;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent); background-size: 40% 100%; background-repeat: no-repeat;
+  animation: busyslide 1.1s linear infinite; }
+body:has(.shiny-progress-notification)::after { content: 'Computing. Results update when this finishes.'; position: fixed; left: 50%; bottom: 26px;
+  transform: translateX(-50%); z-index: 3000; background: var(--ink); color: #fff; padding: 11px 20px; border-radius: 999px;
+  font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.28); opacity: 0; animation: busyfade .2s .25s forwards; }
+.section.sidebar .btn.is-loading { pointer-events: none; opacity: .85; }
+.section.sidebar .btn.is-loading::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 9px; vertical-align: -2px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+div.shiny-notification { border-radius: 10px; box-shadow: 0 8px 24px rgba(18,38,63,.22); border: 1px solid var(--hair); opacity: 1; }
+
+@media (max-width: 1250px) {
+  .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kpi.lead { grid-column: span 3; }
+}
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi, .kpi.lead { grid-column: span 1; }
+  .hero { grid-template-columns: 1fr; gap: 20px; padding: 22px; }
+  .kpi.lead .kpi-value { font-size: 32px; }
+  .dashboard-page-wrapper { padding: 14px 12px 24px; }
+}
+"
+
+loading_js <- "
+/* flexdashboard fires a synthetic window resize after every Shiny idle, which makes Shiny
+   busy again, forever (constant flicker). Let synthetic resizes through only while the page
+   is settling or right after a tab is opened. Real browser resizes are never blocked. */
+(function () {
+  var nativeDispatch = window.dispatchEvent.bind(window);
+  var allowUntil = Date.now() + 4000;
+  $(document).on('click shown.bs.tab', '.navbar a, a[data-toggle=\\'tab\\'], a[data-bs-toggle=\\'tab\\']', function () {
+    allowUntil = Date.now() + 2500;
+  });
+  window.dispatchEvent = function (e) {
+    if (e && e.type === 'resize' && e.isTrusted === false && Date.now() > allowUntil) { return true; }
+    return nativeDispatch(e);
+  };
+})();
+(function () {
+  var sel = '#run, #reset, #seed_run, #m_run';
+  var started = 0, poll = null;
+  $(document).on('click', sel, function () {
+    var b = $(this);
+    if (b.hasClass('is-loading')) return;
+    b.data('orig', b.text()).addClass('is-loading').text('Running...');
+    started = Date.now();
+    if (!poll) { poll = setInterval(check, 150); }
+  });
+  function check() {
+    var elapsed = Date.now() - started;
+    var computing = $('.shiny-progress-notification').length > 0;
+    if (elapsed > 700 && !computing) { done(); }
+    if (elapsed > 300000) { done(); }
+  }
+  function done() {
+    clearInterval(poll); poll = null;
+    $(sel).each(function () {
+      var b = $(this);
+      if (b.hasClass('is-loading')) { b.removeClass('is-loading').text(b.data('orig') || b.text()); }
+    });
+  }
+})();"
+```
+
+```{r server_logic}
+# ---------------------------------------------------------------------
+# Reactive state
+# ---------------------------------------------------------------------
+default_params <- list(x = ORIGINAL_X, M = M_DEFAULT, seed = SEED_DEFAULT)
+rv <- reactiveValues(params = default_params, seed_table = NULL, seed_info = NULL, m_table = NULL, m_info = NULL)
+
+# Snapshot of the controls, or an error message.
+num1 <- function(v) {
+  v <- suppressWarnings(as.numeric(v))
+  if (length(v) == 1) v else NA_real_
+}
+
+read_controls <- function() {
+  M <- num1(input$M)
+  seed <- num1(input$seed)
+  if (is.na(M) || M != floor(M) || M < M_MIN || M > M_MAX) {
+    return(list(ok = FALSE, msg = sprintf("M must be a whole number between %s and %s.", fmt_int(M_MIN), fmt_int(M_MAX))))
+  }
+  if (is.na(seed) || seed != floor(seed) || abs(seed) > 2147483647) {
+    return(list(ok = FALSE, msg = "The seed must be a whole number."))
+  }
+  if (identical(input$data_src, "custom")) {
+    pc <- parse_counts(input$custom_x)
+    if (!pc$ok) return(list(ok = FALSE, msg = pc$msg))
+    x <- pc$x
+  } else {
+    x <- ORIGINAL_X
+  }
+  list(ok = TRUE, params = list(x = x, M = M, seed = seed))
+}
+
+observeEvent(input$run, {
+  ctl <- read_controls()
+  if (!ctl$ok) {
+    showNotification(ctl$msg, type = "error", duration = 6)
+  } else {
+    rv$params <- ctl$params
+  }
+})
+
+observeEvent(input$reset, {
+  updateRadioButtons(session, "data_src", selected = "orig")
+  updateTextAreaInput(session, "custom_x", value = paste(ORIGINAL_X, collapse = ", "))
+  updateNumericInput(session, "M", value = M_DEFAULT)
+  updateNumericInput(session, "seed", value = SEED_DEFAULT)
+  updateSliderInput(session, "alpha", value = ALPHA_DEFAULT)
+  updateRadioButtons(session, "tail", selected = "ge")
+  rv$params <- default_params
+})
+
+# The simulation itself (re-runs only when the parameters change).
+sim <- reactive({
+  p <- rv$params
+  out <- withProgress(message = "Running parametric bootstrap", value = 0, {
+    sim_core(p$x, p$M, p$seed, progress = function(f) setProgress(f))
+  })
+  showNotification(sprintf("Bootstrap finished: %s replications of n = %d in %.1f s.", fmt_int(out$M), out$n, out$elapsed),
+                   type = "message", duration = 4)
+  out
+})
+
+# Alpha and tail convention update instantly without re-simulating.
+res <- reactive({
+  a <- num1(input$alpha)
+  tl <- if (identical(input$tail, "gt")) "gt" else "ge"
+  infer(sim(), if (is.na(a)) ALPHA_DEFAULT else a, tl)
+})
+
+# Seed sensitivity (runs once at start, then when the button is pressed).
+observeEvent(input$seed_run, {
+  if (is.null(input$seed_list)) return()
+  sp <- parse_seeds(input$seed_list)
+  if (!sp$ok) {
+    showNotification(sp$msg, type = "error", duration = 6)
+    return()
+  }
+  core <- sim()
+  withProgress(message = "Repeating the bootstrap across seeds", value = 0, {
+    rows <- lapply(seq_along(sp$seeds), function(j) {
+      s <- sim_core(core$x, core$M, sp$seeds[j])
+      incProgress(1 / length(sp$seeds))
+      data.frame(seed = sp$seeds[j], B_ge = s$B_ge, B_gt = s$B_gt, M = core$M)
+    })
+  })
+  rv$seed_table <- do.call(rbind, rows)
+  rv$seed_info <- list(M = core$M, n = core$n)
+  showNotification(sprintf("Seed check finished for %d seeds.", length(sp$seeds)), type = "message", duration = 4)
+}, ignoreNULL = FALSE)
+
+# M sensitivity (runs once at start, then when the button is pressed).
+observeEvent(input$m_run, {
+  if (is.null(input$m_list)) return()
+  ml <- parse_m_list(input$m_list)
+  if (!ml$ok) {
+    showNotification(ml$msg, type = "error", duration = 6)
+    return()
+  }
+  core <- sim()
+  withProgress(message = "Repeating the bootstrap for each M", value = 0, {
+    rows <- lapply(ml$m, function(m) {
+      s <- sim_core(core$x, m, core$seed)
+      incProgress(1 / length(ml$m))
+      data.frame(M = m, B_ge = s$B_ge, B_gt = s$B_gt, seconds = s$elapsed)
+    })
+  })
+  rv$m_table <- do.call(rbind, rows)
+  rv$m_info <- list(seed = core$seed, n = core$n, M = core$M)
+  showNotification(sprintf("M check finished for %d values of M.", length(ml$m)), type = "message", duration = 4)
+}, ignoreNULL = FALSE)
+
+# ---------------------------------------------------------------------
+# Downloads
+# ---------------------------------------------------------------------
+output$dl_results <- downloadHandler(
+  filename = function() sprintf("bootstrap_results_M%d_seed%s.csv", res()$M, res()$seed),
+  content = function(file) {
+    r <- res()
+    out <- data.frame(
+      quantity = c("n", "sample_mean", "sample_variance", "lambda_hat", "phi_obs", "M", "seed", "alpha",
+                   "tail_convention", "exceedances_B", "raw_mc_p_value", "p_value_plus_one",
+                   "resolution_1_over_M", "cp_upper_95_one_sided", "mc_standard_error", "critical_value",
+                   "largest_simulated_phi", "decision"),
+      value = c(r$n, r$xbar, r$s2, r$lambda_hat, r$phi_obs, r$M, r$seed, r$alpha,
+                if (r$tail == "gt") "strictly greater" else "greater or equal", r$B, r$p_raw, r$p_plus1,
+                r$resolution, r$cp_upper, r$mcse, r$crit, r$phi_max,
+                if (r$reject) "Reject H0" else "Fail to reject H0"),
+      stringsAsFactors = FALSE)
+    utils::write.csv(out, file, row.names = FALSE)
+  }
+)
+output$dl_sample <- downloadHandler(
+  filename = function() sprintf("bootstrap_ratios_M%d_seed%s.csv", sim()$M, sim()$seed),
+  content = function(file) {
+    s <- sim()
+    utils::write.csv(data.frame(replication = seq_len(s$M), phi_star = s$phi), file, row.names = FALSE)
+  }
+)
+
+# ---------------------------------------------------------------------
+# Sidebar messages
+# ---------------------------------------------------------------------
+output$data_msg <- renderUI({
+  if (identical(input$data_src, "custom")) {
+    pc <- parse_counts(input$custom_x)
+    if (!pc$ok) return(tags$div(class = "side-msg bad", pc$msg))
+    x <- pc$x
+  } else {
+    x <- ORIGINAL_X
+  }
+  tags$div(
+    tags$div(class = "stat-grid",
+      tags$div(class = "stat", tags$span("Observations n"), tags$strong(length(x))),
+      tags$div(class = "stat", tags$span("Mean"), tags$strong(fmt_num(mean(x), 3))),
+      tags$div(class = "stat", tags$span("Variance"), tags$strong(fmt_num(stats::var(x), 3))),
+      tags$div(class = "stat", tags$span("Variance / mean"), tags$strong(fmt_num(stats::var(x) / mean(x), 3)))),
+    tags$div(class = "side-msg fresh", sprintf(
+      "Every bootstrap sample will also contain %d counts, the same n as this data.%s", length(x),
+      if (length(x) != 20) " The project data has 20 cars, so this is a different experiment." else "")))
+})
+
+output$run_status <- renderUI({
+  s <- sim()
+  ctl <- read_controls()
+  stale <- ctl$ok && !isTRUE(all.equal(ctl$params, rv$params))
+  if (stale) {
+    tags$div(class = "side-msg stale", "Data, M or seed changed. Press Run bootstrap to update the results.")
+  } else {
+    tags$div(class = "side-msg fresh", sprintf("Last run: n = %d, M = %s, seed %s, %.1f s.",
+                                              s$n, fmt_int(s$M), format(s$seed), s$elapsed))
+  }
+})
+
+output$m_status <- renderUI({
+  info <- rv$m_info
+  if (is.null(info)) return(NULL)
+  cur <- sim()
+  if (info$seed != cur$seed || info$n != cur$n) {
+    tags$div(class = "side-msg stale", "The M check used an earlier seed or dataset. Press Run M check to refresh it.")
+  }
+})
+
+output$seed_status <- renderUI({
+  info <- rv$seed_info
+  if (is.null(info)) return(NULL)
+  cur <- sim()
+  if (info$M != cur$M || info$n != cur$n) {
+    tags$div(class = "side-msg stale", "The seed check used an earlier run. Press Run seed check to refresh it.")
+  }
+})
+```
+
+Sidebar {.sidebar data-width=310}
+=======================================================================
+
+```{r sidebar}
+tagList(
+  tags$style(HTML(dash_css)),
+  tags$script(HTML(loading_js)),
+  tags$h4("Data"),
+  radioButtons("data_src", NULL, choices = c("Original 20 cars" = "orig", "Custom counts" = "custom"), selected = "orig"),
+  conditionalPanel("input.data_src == 'custom'",
+    textAreaInput("custom_x", NULL, rows = 4, width = "100%",
+                  value = paste(ORIGINAL_X, collapse = ", "),
+                  placeholder = "Counts separated by commas or spaces")),
+  uiOutput("data_msg"),
+  tags$h4("Simulation"),
+  numericInput("M", "Bootstrap replications M", value = M_DEFAULT, min = M_MIN, max = M_MAX, step = 1000),
+  numericInput("seed", "Random seed", value = SEED_DEFAULT, step = 1),
+  tags$h4("Decision rule"),
+  sliderInput("alpha", "Significance level \u03b1", min = 0.001, max = 0.2, value = ALPHA_DEFAULT, step = 0.001),
+  radioButtons("tail", "Exceedance rule",
+               choices = c("At least as large (\u2265, notebook)" = "ge", "Strictly greater (>, project wording)" = "gt"),
+               selected = "ge"),
+  actionButton("run", "Run bootstrap", class = "btn-primary"),
+  actionButton("reset", "Reset to project defaults", class = "btn-default"),
+  uiOutput("run_status"),
+  tags$h4("Seed sensitivity"),
+  textInput("seed_list", "Seeds", value = paste(SEEDS_DEFAULT, collapse = ", ")),
+  actionButton("seed_run", "Run seed check", class = "btn-default"),
+  uiOutput("seed_status"),
+  tags$h4("M sensitivity"),
+  textInput("m_list", "Values of M", value = "1000, 5000, 10000, 50000, 100000"),
+  actionButton("m_run", "Run M check", class = "btn-default"),
+  uiOutput("m_status"),
+  tags$h4("Download"),
+  downloadButton("dl_results", "Results table (CSV)", class = "btn-default"),
+  downloadButton("dl_sample", "Bootstrap ratios (CSV)", class = "btn-default")
+)
+```
+
+Report
+=======================================================================
+
+Row {#report-hero}
+-----------------------------------------------------------------------
+
+### Result {.no-title}
+
+```{r}
+renderUI(hero_ui(res()))
+```
+
+Row {#report-kpi}
+-----------------------------------------------------------------------
+
+### Key figures {.no-title}
+
+```{r}
+renderUI(kpi_ui(res()))
+```
+
+Row {#report-read}
+-----------------------------------------------------------------------
+
+### How to read this result
+
+```{r}
+renderUI(interp_ui(res()))
+```
+
+### Data and validation
+
+```{r}
+renderUI(data_ui(res()))
+```
+
+Row {#report-theory}
+-----------------------------------------------------------------------
+
+### Theory and method
+
+<details class="theory" open>
+<summary>Question and hypotheses</summary>
+
+<h5 class="th">The statistical question</h5>
+
+The number of paint defects was recorded on a sample of \(n = 20\) cars from an experimental process. A Poisson model is adequate for counts only if its mean and variance agree, because for \(X \sim \mathrm{Poisson}(\lambda)\)
+
+\[E[X] = \mathrm{Var}(X) = \lambda .\]
+
+The sample mean is \(\bar{x} = 2.55\) and the sample variance is \(s^2 = 9.84\), so the variance-to-mean ratio is about \(3.86\) rather than \(1\). The test asks whether a ratio this large would be unusual if the counts really were Poisson.
+
+<h5 class="th">Hypotheses and statistic</h5>
+
+\[H_0:\ \phi = \sigma^2 / \mu = 1 \qquad \text{versus} \qquad H_1:\ \phi > 1,\]
+
+\[\hat{\phi} = S^2 / \bar{X}, \qquad S^2 = 1/(n-1)\sum_i\left(X_i - \bar{X}\right)^2 .\]
+
+Large values of \(\hat{\phi}\) indicate overdispersion, so the test is one-sided and the p-value is an upper-tail probability, \(p = P_{H_0}(\hat{\phi} \ge \hat{\phi}_{\mathrm{obs}})\).
+
+</details>
+
+<details class="theory">
+<summary>Poisson model and MLE</summary>
+
+<h5 class="th">Likelihood</h5>
+
+With \(X_1,\dots,X_n \sim_{\mathrm{iid}} \mathrm{Poisson}(\lambda)\),
+
+\[\ell(\lambda) = -n\lambda + \left(\sum_{i} x_i\right)\log\lambda - \sum_{i}\log(x_i!) .\]
+
+Setting the derivative \(-n + \sum x_i / \lambda\) to zero gives the maximum likelihood estimate
+
+\[\hat{\lambda} = \bar{x} = 2.55 .\]
+
+The second derivative \(-\sum x_i / \lambda^2\) is negative, so this is the unique global maximum. The log-likelihood plot on the Graphs page shows it.
+
+<h5 class="th">Why the mean and variance are equal</h5>
+
+Using \(E[X(X-1)] = \lambda^2\) and \(E[X] = \lambda\),
+
+\[\mathrm{Var}(X) = E[X^2] - (E[X])^2 = (\lambda^2 + \lambda) - \lambda^2 = \lambda .\]
+
+</details>
+
+<details class="theory">
+<summary>Bootstrap and p-value</summary>
+
+<h5 class="th">Parametric bootstrap</h5>
+
+Because \(\lambda\) is unknown, the null model is fitted with \(\hat{\lambda} = \bar{x}\). For replications \(b = 1,\dots,M\):
+
+1. Draw \(X^*_{b1},\dots,X^*_{bn} \sim_{\mathrm{iid}} \mathrm{Poisson}(\hat{\lambda})\) with the same \(n\) as the data.
+2. Compute \(\bar{X}^*_b\), \(S^{*2}_b\) and \(\hat{\phi}^*_b = S^{*2}_b / \bar{X}^*_b\).
+3. Treat \(\hat{\phi}^*_1,\dots,\hat{\phi}^*_M\) as a sample from the null distribution of \(\hat{\phi}\).
+
+<h5 class="th">Monte Carlo p-value and its error</h5>
+
+\[\hat{p} = B / M, \qquad B = \sum_b I\left(\hat{\phi}^*_b \ge \hat{\phi}_{\mathrm{obs}}\right),\]
+
+\[E[\hat{p}] = p, \qquad \mathrm{Var}(\hat{p}) = p(1-p)/M, \qquad \mathrm{SE}_{MC} = (p(1-p)/M)^{1/2} \le 1/(2M^{1/2}) .\]
+
+If \(B = 0\), the estimate is \(0\) but the true \(p\) is not shown to be zero. The smallest positive value the run can report is \(1/M\), and the one-sided 95% Clopper-Pearson bound is \(1 - 0.05^{1/M}\), about \(3/M\).
+
+</details>
+
+<details class="theory">
+<summary>Choosing M and the seed</summary>
+
+Since \(p(1-p) \le 1/4\), requiring \(\mathrm{SE}_{MC} \le 0.005\) gives \(M \ge 10{,}000\). The project uses \(M = 100{,}000\) for the final run and checks convergence empirically.
+
+The sample size \(n = 20\) describes the original experiment and is fixed. \(M\) only controls numerical accuracy of the simulation, so raising it does not add information about the 20 cars.
+
+The random seed makes one simulation reproducible. It is a computational device, not a statistical assumption, which is why the Graphs page repeats the bootstrap over several seeds and several values of \(M\). With \(M = 100{,}000\) the seed 202650 reproduces the notebook run exactly.
+
+</details>
+
+<details class="theory">
+<summary>Limitations</summary>
+
+1. Equal mean and variance is necessary but not sufficient for a Poisson distribution, so the test mainly probes the mean-variance relationship.
+2. The statistic focuses on dispersion. It does not directly examine skewness, tails or the share of zeros.
+3. The counts are assumed independent, with one common rate \(\lambda\) for all cars. Differences between cars can themselves create overdispersion.
+4. The sample has only \(n = 20\) cars, so the observed ratio is itself highly variable.
+5. \(\lambda\) is estimated rather than known, so the result is a parametric-bootstrap approximation and not an exact finite-sample test.
+6. The p-value has Monte Carlo error that shrinks at rate \(M^{-1/2}\).
+7. A two-sided test would need a careful definition because the ratio is not symmetric around 1. Doubling the one-sided p-value is not appropriate.
+
+</details>
+
+Row {#report-notebook}
+-----------------------------------------------------------------------
+
+### Full notebook (rendered report)
+
+```{r}
+nb_files <- c("Interactive notebook (HTML)" = "Parametric_Bootstrap_Interactive.html",
+              "Static notebook (HTML)" = "Parametric_Bootstrap_Notebook.html",
+              "Static notebook (PDF)" = "Parametric_Bootstrap_Notebook.pdf")
+nb_files <- nb_files[file.exists(nb_files)]
+if (length(nb_files) == 0) {
+  tags$p(class = "wait", "To read the full notebook here, save Parametric_Bootstrap_Interactive.html (or the _Notebook.html / .pdf) in the same folder as this file and reload the dashboard.")
+} else {
+  output$nb_frame <- renderUI({
+    f <- input$nb_file
+    if (is.null(f) || !f %in% nb_files) f <- nb_files[[1]]
+    src <- paste0("project_files/", utils::URLencode(f))
+    tags$div(
+      tags$p(class = "note", tags$a(href = src, target = "_blank", rel = "noopener", "Open this file in a new browser tab")),
+      tags$iframe(class = "notebook", src = src, title = "Rendered notebook"))
+  })
+  tagList(
+    radioButtons("nb_file", NULL, choices = nb_files, selected = nb_files[[1]], inline = TRUE),
+    uiOutput("nb_frame"))
+}
+```
+
+Graphs
+=======================================================================
+
+Row {data-height=440}
+-----------------------------------------------------------------------
+
+### Bootstrap null distribution with the observed ratio
+
+```{r}
+renderPlotly(plot_hist(res()))
+```
+
+### Empirical CDF
+
+```{r}
+renderPlotly(plot_ecdf(res()))
+```
+
+Row {data-height=440}
+-----------------------------------------------------------------------
+
+### Bootstrap density
+
+```{r}
+renderPlotly(plot_density(res()))
+```
+
+### Upper tail of the null distribution
+
+```{r}
+renderPlotly(plot_tail(res()))
+```
+
+Row {data-height=440}
+-----------------------------------------------------------------------
+
+### Poisson log-likelihood
+
+```{r}
+renderPlotly(plot_loglik(res()))
+```
+
+### Observed counts against the fitted Poisson
+
+```{r}
+renderPlotly(plot_counts(res()))
+```
+
+Row {data-height=440}
+-----------------------------------------------------------------------
+
+### Monte Carlo convergence of the p-value
+
+```{r}
+renderPlotly(plot_converge(res()))
+```
+
+### Monte Carlo resolution and the 95% upper bound
+
+```{r}
+renderPlotly(plot_resolution(res()))
+```
+
+Row {data-height=520}
+-----------------------------------------------------------------------
+
+### Sensitivity to the random seed
+
+```{r}
+renderPlotly({
+  tab <- rv$seed_table
+  validate(need(!is.null(tab), "Press Run seed check in the sidebar."))
+  r <- res()
+  plot_seeds(tab, r$tail, r$alpha)
+})
+```
+
+### Bootstrap distribution summary
+
+```{r}
+renderUI(quantile_ui(res()))
+```
+
+Row {data-height=480}
+-----------------------------------------------------------------------
+
+### Sensitivity to the number of replications M
+
+```{r}
+renderPlotly({
+  tab <- rv$m_table
+  validate(need(!is.null(tab), "Press Run M check in the sidebar."))
+  r <- res()
+  plot_mcheck(tab, r$tail, r$alpha)
+})
+```
+
+### M check results
+
+```{r}
+renderUI({
+  tab <- rv$m_table
+  validate(need(!is.null(tab), "Press Run M check in the sidebar."))
+  r <- res()
+  mcheck_ui(tab, r$tail, r$alpha)
+})
+```
+
+Row {#report-diag}
+-----------------------------------------------------------------------
+
+### Bootstrap diagnostics
+
+```{r}
+renderUI(diagnostics_ui(res()))
+```
