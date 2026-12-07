@@ -7,6 +7,8 @@ output:
     mathjax: null
     pandoc_args: ["--mathml"]
     md_extensions: -tex_math_dollars
+    includes:
+      in_header: www/favicon.html
     theme:
       version: 4
       bg: "#F3F5F8"
@@ -43,6 +45,36 @@ for (pkg in c("shiny", "flexdashboard", "plotly")) {
 library(shiny)
 library(flexdashboard)
 library(plotly)
+
+# Create the www folder if it does not exist
+if (!dir.exists("www")) {
+  dir.create("www")
+}
+
+# Create a simple phi favicon
+png("www/favicon.png", width = 64, height = 64,
+    bg = "#12263F")
+
+par(mar = c(0, 0, 0, 0))
+plot.new()
+text(
+  0.5, 0.5,
+  labels = "\u03C6",
+  col = "white",
+  cex = 4,
+  font = 2
+)
+
+dev.off()
+
+# Register browser tab favicon
+tags$head(
+  tags$link(
+    rel = "icon",
+    type = "image/png",
+    href = "favicon.png"
+  )
+)
 
 # ---------------------------------------------------------------------
 # Project constants (taken from Parametric_Bootstrap.Rmd)
@@ -259,7 +291,12 @@ hero_ui <- function(res) {
       tags$h1(headline),
       tags$p(class = "hero-detail", detail),
       tags$p(class = "hero-meta",
-        "Piyush Karmhe and Prasiddhi Singh. Project 202650, MSc Data Science for Economics and Health, University of Milan.")
+        "Project 202650 · MSc Data Science for Economics and Health · University of Milan",
+        tags$br(),
+        "Prepared by Piyush Karmhe and Prasiddhi Singh",
+        tags$br(),
+        "Under the supervision of Prof. Samantha Leorato · Teaching Assistant: Lorenzo Rossi"
+      )
     ),
     tags$div(class = "ruler", role = "img",
       `aria-label` = sprintf("Observed ratio %s on a scale from 0 to %s; the middle 95%% of the bootstrap null lies between %s and %s.",
@@ -803,6 +840,53 @@ div.shiny-notification { border-radius: 10px; box-shadow: 0 8px 24px rgba(18,38,
   .kpi.lead .kpi-value { font-size: 32px; }
   .dashboard-page-wrapper { padding: 14px 12px 24px; }
 }
+/* ---------- academic project footer ---------- */
+.project-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+  width:100%;
+}
+
+.project-footer p {
+  margin: 3px 0;
+}
+
+.project-footer a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.project-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-authors {
+  font-family: var(--head);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.footer-github {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .project-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 "
 
 loading_js <- "
@@ -1116,7 +1200,7 @@ renderUI(data_ui(res()))
 Row {#report-theory}
 -----------------------------------------------------------------------
 
-### Theory and method
+### Theory and method (For Project Data)
 
 <details class="theory" open>
 <summary>Question and hypotheses</summary>
@@ -1234,6 +1318,59 @@ if (length(nb_files) == 0) {
 }
 ```
 
+Row {#report-notebook-footer}
+-----------------------------------------------------------------------
+
+### 
+
+```{r report-footer, results='asis'}
+tags$footer(
+  class = "project-footer",
+  tags$div(
+    class = "footer-main",
+    tags$div(
+      class = "footer-authors",
+      tags$a(
+        href = "https://www.linkedin.com/in/piyushkarmhe/",
+        target = "_blank",
+        rel = "noopener noreferrer",
+        "Piyush Karmhe"
+      ),
+      " · ",
+      tags$a(
+        href = "https://www.linkedin.com/in/prasiddhisingh/",
+        target = "_blank",
+        rel = "noopener noreferrer",
+        "Prasiddhi Singh"
+      )
+    ),
+    tags$p(
+      "MSc Data Science for Economics and Health · University of Milan"
+    ),
+    tags$p(
+      "Project 202650 · Statistical Computing and Parametric Bootstrap"
+    ),
+    tags$p(
+      "Under the supervision of ",
+      tags$strong("Prof. Samantha Leorato"),
+      tags$span(" · "),
+      "Teaching Assistant: ",
+      tags$strong("Lorenzo Rossi")
+    ),
+  ),
+  tags$div(
+    class = "footer-github",
+    tags$a(
+      href = "https://github.com/PiyushKarmhe/parametric_bootstrap.git",
+      target = "_blank",
+      rel = "noopener noreferrer",
+      tags$i(class = "fab fa-github"),
+      " View project on GitHub"
+    )
+  )
+)
+```
+
 Graphs
 =======================================================================
 
@@ -1349,4 +1486,57 @@ Row {#report-diag}
 
 ```{r}
 renderUI(diagnostics_ui(res()))
+```
+
+Row {#graph-footer}
+-----------------------------------------------------------------------
+
+###
+
+```{r graphs-footer, results='asis'}
+tags$footer(
+  class = "project-footer",
+  tags$div(
+    class = "footer-main",
+    tags$div(
+      class = "footer-authors",
+      tags$a(
+        href = "https://www.linkedin.com/in/piyushkarmhe/",
+        target = "_blank",
+        rel = "noopener noreferrer",
+        "Piyush Karmhe"
+      ),
+      " · ",
+      tags$a(
+        href = "https://www.linkedin.com/in/prasiddhisingh/",
+        target = "_blank",
+        rel = "noopener noreferrer",
+        "Prasiddhi Singh"
+      )
+    ),
+    tags$p(
+      "MSc Data Science for Economics and Health · University of Milan"
+    ),
+    tags$p(
+      "Project 202650 · Statistical Computing and Parametric Bootstrap"
+    ),
+    tags$p(
+      "Under the supervision of ",
+      tags$strong("Prof. Samantha Leorato"),
+      tags$span(" · "),
+      "Teaching Assistant: ",
+      tags$strong("Lorenzo Rossi")
+    ),
+  ),
+  tags$div(
+    class = "footer-github",
+    tags$a(
+      href = "https://github.com/PiyushKarmhe/parametric_bootstrap.git",
+      target = "_blank",
+      rel = "noopener noreferrer",
+      tags$i(class = "fab fa-github"),
+      " View project on GitHub"
+    )
+  )
+)
 ```

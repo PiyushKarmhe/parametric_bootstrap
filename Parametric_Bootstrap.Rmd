@@ -5,6 +5,21 @@ output: html_document
 
 ## PART 0 — Notebook setup
 
+**MSc Data Science for Economics and Health · University of Milan**
+
+Prepared by **Piyush Karmhe** and **Prasiddhi Singh**
+
+Under the supervision of **Prof. Samantha Leorato**  
+Teaching Assistant: **Lorenzo Rossi**
+
+[View this project on GitHub](https://github.com/PiyushKarmE/parametric_bootstrap.git) · [Piyush Karmhe – LinkedIn](https://www.linkedin.com/in/piyushkarmhe/) · [Prasiddhi Singh – LinkedIn](https://www.linkedin.com/in/prasiddhisingh/)
+
+<br>
+
+**Explore the Project**
+
+[View the Interactive Dashboard](dashboard.Rmd) · [Dashboard README](run.md) · [Project README](README.md)
+
 ### Parametric Bootstrap for Goodness of Fit
 
 #### Project ID: 202650

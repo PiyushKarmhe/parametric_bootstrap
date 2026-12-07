@@ -1,7 +1,7 @@
 # Parametric Bootstrap for Goodness of Fit
 
-**Project ID:** 202650  
-**Creators:** Piyush Karmhe and Prasiddhi Singh  
+**Project ID:** 202650
+**Creators:** Piyush Karmhe and Prasiddhi Singh
 **Course:** MSc Data Science for Economics and Health, University of Milan
 
 ## 1. Overview
@@ -82,63 +82,33 @@ Large values provide evidence for overdispersion, so this is an upper-tailed tes
 
 <div align="center">
 
-**Observed data**<br/>
-$\downarrow$<br/>
-**Descriptive statistics**<br/>
-$n = 20 \quad \cdot \quad \bar{x} = 2.55 \quad \cdot \quad s^2 = 9.839474$<br/>
-$\downarrow$<br/>
-**Observed ratio**<br/>
-$\hat{\phi}_{\text{obs}} = \dfrac{S^2}{\bar{X}} = 3.858617$<br/>
-$\downarrow$<br/>
-**Null model**<br/>
-$X_i \overset{\text{iid}}{\sim} \operatorname{Poisson}(\lambda)$<br/>
-$\downarrow$<br/>
-**Maximum likelihood estimation**<br/>
-$\hat{\lambda} = \bar{X} = 2.55$<br/>
-$\downarrow$<br/>
-**Parametric bootstrap**<br/>
-Generate $M = 100{,}000$ samples of size $n = 20$ from $\operatorname{Poisson}(2.55)$<br/>
-$\downarrow$<br/>
-**For each bootstrap sample**<br/>
-Calculate $\bar{X}^*$, $S^{*2}$, and $\hat{\phi}^* = \dfrac{S^{*2}}{\bar{X}^*}$<br/>
-$\downarrow$<br/>
-**Empirical null distribution**<br/>
-$\downarrow$<br/>
-**Count exceedances**<br/>
-$\hat{\phi}^* \geq \hat{\phi}_{\text{obs}}$<br/>
-$\downarrow$<br/>
-**Monte Carlo p-value**<br/>
-$\hat{p} = \dfrac{B}{M}$<br/>
-$\downarrow$<br/>
-**Compare with significance level**<br/>
-$\alpha = 0.05$<br/>
-$\downarrow$<br/>
-**Decision**<br/>
-Reject / fail to reject $H_0$<br/>
-$\downarrow$<br/>
-**Interpretation + uncertainty + diagnostics + sensitivity + limitations**
-
-</div>
-
 ## 4. Repository contents
 
 ```text
 .
+├── dashboard.Rmd
 ├── Parametric_Bootstrap_Interactive.html
 ├── Parametric_Bootstrap.ipynb
 ├── Parametric_Bootstrap_Notebook.html
 ├── Parametric_Bootstrap_Notebook.pdf
 ├── Parametric_Bootstrap.Rmd
 ├── Parametric_Bootstrap.tex
-└── README.md
+├── README.md
+├── run.md
+└── www/
+    ├── favicon.html
+    └── favicon.png
 ```
 
+- `Parametric_Bootstrap.ipynb` — R Markdown Dashboard.
 - `Parametric_Bootstrap.ipynb` — Jupyter notebook source.
 - `Parametric_Bootstrap.Rmd` — R Markdown source.
 - `Parametric_Bootstrap_Notebook.pdf` — static final report.
 - `Parametric_Bootstrap_Notebook.html` — browser-readable report.
 - `Parametric_Bootstrap_Interactive.html` — interactive Plotly version.
 - `Parametric_Bootstrap.tex` — LaTeX source generated during PDF rendering.
+- `README.md` — This README file.
+- `run.md` — README file for running the project.
 
 ## 5. Mathematical background
 
@@ -414,17 +384,17 @@ $$
 
 The bootstrap distribution has approximately:
 
-| Quantity | Value |
-| :--- | ---: |
-| Mean | 0.9985642 |
-| Median | 0.9642502 |
+| Quantity           |     Value |
+| :----------------- | --------: |
+| Mean               | 0.9985642 |
+| Median             | 0.9642502 |
 | Standard deviation | 0.3204153 |
-| Minimum | 0.1345029 |
-| 2.5% quantile | 0.4842105 |
-| 25% quantile | 0.7737962 |
-| 75% quantile | 1.1879700 |
-| 97.5% quantile | 1.7270502 |
-| Maximum | 3.8489703 |
+| Minimum            | 0.1345029 |
+| 2.5% quantile      | 0.4842105 |
+| 25% quantile       | 0.7737962 |
+| 75% quantile       | 1.1879700 |
+| 97.5% quantile     | 1.7270502 |
+| Maximum            | 3.8489703 |
 
 Thus
 
@@ -550,13 +520,13 @@ fixed.
 
 Observed results:
 
-| Seed | Exceedances | Raw p-value |
-| ---: | ---: | ---: |
-| 1 | 0 | $0$ |
-| 42 | 0 | $0$ |
-| 2024 | 1 | $10^{-5}$ |
-| 202650 | 0 | $0$ |
-| 999999 | 1 | $10^{-5}$ |
+|   Seed | Exceedances | Raw p-value |
+| -----: | ----------: | ----------: |
+|      1 |           0 |       $0$ |
+|     42 |           0 |       $0$ |
+|   2024 |           1 | $10^{-5}$ |
+| 202650 |           0 |       $0$ |
+| 999999 |           1 | $10^{-5}$ |
 
 The variation is at most one Monte Carlo resolution unit, and every estimate is far below
 
@@ -831,7 +801,7 @@ The most important concepts to understand are:
 
 ## 25. Authors
 
-**Piyush Karmhe**  
+**Piyush Karmhe**
 **Prasiddhi Singh**
 
 **Project ID:** 202650
