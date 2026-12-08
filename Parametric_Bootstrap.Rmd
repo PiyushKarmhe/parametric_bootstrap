@@ -132,7 +132,9 @@ required_packages <- c(
   "ggplot2",
   "plotly",
   "dplyr",
-  "tidyr"
+  "tidyr",
+  "htmltools",
+  "htmlwidgets"
 )
 
 # Install only packages that are not already installed
@@ -161,7 +163,7 @@ render_plotly <- function(p) {
 }
 
 # Set to TRUE for interactive HTML export, FALSE for static PDF export
-use_interactive <- TRUE
+use_interactive <- FALSE
 
 show_plot <- function(p, tooltip = c("x", "y")) {
   if (use_interactive) {
