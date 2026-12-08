@@ -21,6 +21,7 @@ parametric_bootstrap/
 ├── Parametric_Bootstrap_Notebook.pdf
 ├── Parametric_Bootstrap.Rmd
 ├── Parametric_Bootstrap.tex
+├── Presentation.pdf
 ├── README.md
 └── www/
     ├── favicon.html

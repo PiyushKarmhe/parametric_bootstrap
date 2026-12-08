@@ -131,6 +131,7 @@ $\downarrow$<br/>
 ├── Parametric_Bootstrap_Notebook.pdf
 ├── Parametric_Bootstrap.Rmd
 ├── Parametric_Bootstrap.tex
+├── Presentation.pdf
 ├── README.md
 ├── run.md
 └── www/
@@ -145,6 +146,7 @@ $\downarrow$<br/>
 - `Parametric_Bootstrap_Notebook.html` — browser-readable report.
 - `Parametric_Bootstrap_Interactive.html` — interactive Plotly version.
 - `Parametric_Bootstrap.tex` — LaTeX source generated during PDF rendering.
+- `Presentation.pdf` — Presentation
 - `README.md` — This README file.
 - `run.md` — README file for running the project.
 
