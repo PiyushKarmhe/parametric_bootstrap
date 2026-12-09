@@ -32,16 +32,34 @@ runtime: shiny
 # =====================================================================
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 
-# Install anything that is missing (same approach as the notebook).
-for (pkg in c("shiny", "flexdashboard", "plotly")) {
+# Required packages
+required_packages <- c(
+  "shiny",
+  "flexdashboard",
+  "plotly"
+)
+
+# Install missing packages
+for (pkg in required_packages) {
+
   if (!requireNamespace(pkg, quietly = TRUE)) {
-    repos <- getOption("repos")
-    if (is.null(repos) || isTRUE(repos[["CRAN"]] == "@CRAN@")) {
-      repos <- c(CRAN = "https://cloud.r-project.org")
-    }
-    install.packages(pkg, repos = repos)
+
+    message("Installing package: ", pkg)
+
+    install.packages(
+      pkg,
+      repos = "https://cloud.r-project.org",
+      dependencies = TRUE
+    )
+  }
+
+  # Verify installation
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("Failed to install package: ", pkg)
   }
 }
+
+# Load packages
 library(shiny)
 library(flexdashboard)
 library(plotly)
